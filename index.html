@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="kk" data-alone><head><meta charset="utf-8">
+<title>Үйдегі күш жаттығуы</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Үйдегі күш жаттығуы, тамақ рационы және нәтиже күнделігі">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Жаттығу"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#d2231c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@800&family=Golos+Text:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16100f);--ink:light-dark(#1b1211,#f8efec);--mute:light-dark(#6a5b58,#b9a7a3);--line:light-dark(#e7dcd9,#3a2c29);--soft:light-dark(#f7efed,#241a18);--red:light-dark(#d2231c,#b81d17);--blue:light-dark(#1746b8,#173f9f);--yel:#ffd21f;--link:light-dark(#b81d17,#ff8d80);
+--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body,#app{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Golos Text",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:"Fira Sans Extra Condensed","Arial Narrow",system-ui,sans-serif;font-weight:800;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:42px}h2{font-size:31px}h3{font-size:24px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;min-height:44px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.field :focus-visible{outline-color:#fff}
+main{max-width:620px;margin:auto;padding-bottom:calc(86px + var(--b))}
+.field{background:var(--red);color:#fff;padding:calc(18px + var(--t)) 20px 20px}
+.field svg{display:block;width:100%;max-height:270px}
+.sec{padding:24px 20px 4px}.sec>h2{margin-bottom:12px}
+.big{display:block;width:100%;min-height:58px;border-radius:14px;background:var(--yel);color:#1b1211;font-weight:800;font-size:20px;text-align:center}
+.big:active,.alt:active{transform:translateY(1px)}
+.alt{padding:0 18px;border-radius:12px;background:var(--soft);font-weight:600}
+.on-f{background:rgb(0 0 0/.2);color:#fff}
+.link{color:var(--link);font-weight:600}
+.row{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
+.mute{color:var(--mute);font-size:15px}
+.item{display:flex;width:100%;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
+.item>span:nth-child(2){flex:1}.item b,.item small{display:block}.item small{color:var(--mute);font-size:15px}
+.th{flex:none;width:84px;height:66px;border-radius:10px;background:var(--red);padding:3px}.th svg{width:100%;height:100%}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.week div{text-align:center;font-size:14px}.week i{display:grid;place-items:center;font-style:normal;font-weight:800;margin:4px auto 0;width:38px;height:38px;border-radius:50%;border:2px solid transparent;font-size:16px}
+.week .p{border-color:rgb(255 255 255/.75)}.week .d{background:#fff;color:#b81d17}.week .n{background:var(--yel);color:#1b1211;border-color:var(--yel)}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--b);z-index:5}
+nav div{display:grid;grid-template-columns:repeat(5,1fr);max-width:620px;margin:auto}
+nav button{min-height:58px;font-size:13px;font-weight:600;color:var(--mute);display:grid;justify-items:center;align-content:center;gap:2px}
+nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--link)}
+.play{min-height:100%;display:flex;flex-direction:column;max-width:620px;margin:auto}
+.play .field{flex:1 1 auto;display:flex;flex-direction:column;padding-top:calc(8px + var(--t));transition:background .25s}
+.play .field.rest{background:var(--blue)}
+.play .pic{flex:1;display:grid;place-items:center;min-height:190px}
+.panel{padding:16px 20px calc(16px + var(--b))}
+.bar{height:6px;border-radius:3px;background:rgb(0 0 0/.22);overflow:hidden}.bar i{display:block;height:100%;background:var(--yel)}
+.clock{font-size:min(38vw,150px);text-align:center;font-variant-numeric:tabular-nums}
+.sets{display:flex;gap:8px;margin:0 0 14px}.sets button{flex:1;border-radius:10px;border:2px solid var(--line);font-weight:800;font-size:18px;min-height:46px}
+.sets .cur{border-color:var(--ink)}.sets .ok{background:var(--soft);border-color:var(--soft)}
+.sets button small{display:block;font-weight:400;font-size:13px;line-height:1;color:var(--mute)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.steps.one{grid-template-columns:1fr}
+.step{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;background:var(--soft);border-radius:14px}
+.step button{font-size:28px;min-height:64px}.step .num{font-size:38px;font-variant-numeric:tabular-nums}.step small{display:block;font-size:13px;color:var(--mute);margin-top:-1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:0 15px;border-radius:22px;border:2px solid var(--line);font-weight:600}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips.dd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.chips.dd button{padding:0}
+.tick{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);font-weight:800}[aria-checked=true] .tick{background:var(--red);color:#fff;border-color:var(--red)}[aria-checked=true]{color:var(--mute)}
+.set{padding:16px 0;border-bottom:1px solid var(--line)}.set h3{margin-bottom:8px}.set p{margin-bottom:10px}
+input,select{height:50px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:17px;width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stats .num{font-size:46px}.stats span{font-size:15px;line-height:1.2;display:block}
+.bars{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:end;height:128px}
+.bars div{display:flex;flex-direction:column;justify-content:end;height:100%;text-align:center;font-size:13px;color:var(--mute)}
+.bars b{color:var(--ink);font-size:15px}.bars i{background:var(--red);border-radius:5px 5px 0 0;min-height:3px}.bars .z i{background:var(--line)}
+.lc{width:100%;height:170px;display:block;overflow:visible}.lc text{fill:var(--mute);font-size:13px}.lc .v{fill:var(--ink);font-weight:800;font-size:15px}
+ul,ol{margin:0;padding-left:22px}li{margin-bottom:6px}
+.note{background:var(--soft);border-radius:14px;padding:16px;margin:20px 20px 0}.note h3{margin-bottom:8px}.note ul{margin-bottom:12px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:620px;max-height:88%;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0;overflow-y:auto}
+dialog::backdrop{background:rgb(20 8 6/.6)}dialog .in{padding:20px 20px calc(20px + var(--b))}dialog .field{padding-top:12px;padding-bottom:8px}dialog .field svg{max-height:200px}
+dialog .in>*+*{margin-top:12px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(74px + var(--b));max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;z-index:9}
+#toast.up{bottom:auto;top:calc(8px + var(--t))}#toast[hidden]{display:none}#toast button{font-weight:800;text-decoration:underline}
+@media(max-height:700px){.play .pic{min-height:140px}h1{font-size:38px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app"></div><dialog id="dlg" aria-label="Терезе"></dialog><div id="toast" role="status" hidden></div>
+<script>
+{
+/* ---------- Қозғалыс суреттері: әр поза буын нүктелерімен берілген, тізе мен шынтақ есептеледі ---------- */
+const st={h:[150,101],s:[152,43],f:[150,192],a:[154,106]};
+const P=(o,b=st)=>({...b,...o});
+const sq=[st,P({h:[116,158],s:[146,108],a:[208,104]})];
+const M={
+ chair:{box:[62,166,60,30],p:[P({a:[210,58]}),P({h:[104,156],s:[132,105],a:[194,104]})]},
+ squat:{p:sq},slowsquat:{p:sq,slow:1},
+ gob:{w:1,p:[P({a:[176,80]}),P({h:[116,158],s:[146,108],a:[174,134]})]},
+ split:{p:[{h:[143,112],s:[145,54],f:[185,192],f2:[100,190],a:[147,116]},{h:[140,150],s:[142,92],f:[185,192],f2:[88,190],a:[144,154]}]},
+ rev:{p:[{h:[172,101],s:[174,43],f:[172,192],f2:[170,192],a:[176,106]},{h:[136,149],s:[144,92],f:[172,192],f2:[78,190],a:[146,154]}]},
+ bulg:{box:[42,157,52,39],p:[{h:[140,114],s:[146,56],f:[178,192],f2:[76,148],a:[148,118]},{h:[134,150],s:[148,94],f:[178,192],f2:[76,148],a:[150,156]}]},
+ wall:{wall:234,p:[{h:[148,109],s:[166,53],f:[120,192],a:[229,58],st:1},{h:[169,118],s:[200,69],f:[120,192],a:[229,62],st:1}]},
+ incl:{box:[204,126,72,70],p:[{h:[128,125],s:[165,80],f:[70,192],a:[208,120],st:1},{h:[143,141],s:[190,106],f:[70,192],a:[208,120],st:1}]},
+ knee:{p:[{h:[143,164],s:[199,137],k:[106,190],f:[66,176],a:[203,194]},{h:[149,180],s:[207,176],k:[106,190],f:[66,176],a:[203,194]}]},
+ push:{p:[{h:[148,158],s:[203,134],f:[64,190],a:[205,194],st:1},{h:[154,183],s:[212,178],f:[64,190],a:[205,194],st:1}]},
+ decl:{box:[32,148,50,48],p:[{h:[148,136],s:[205,133],f:[60,140],a:[205,194],st:1},{h:[145,163],s:[200,178],f:[60,140],a:[205,194],st:1}]},
+ pike:{p:[{h:[143,116],s:[185,156],f:[95,192],a:[228,194]},{h:[156,130],s:[202,165],f:[95,192],a:[228,194]}]},
+ press:{w:1,p:[P({a:[172,52]}),P({a:[157,-13]})]},
+ bandpress:{band:1,p:[P({a:[172,52]}),P({a:[157,-13]})]},
+ row:{w:1,p:[{h:[125,112],s:[181,126],f:[145,192],a:[178,168]},{h:[125,112],s:[181,126],f:[145,192],a:[152,132]}]},
+ row1:{w:1,box:[186,154,58,42],p:[{h:[118,112],s:[174,100],f:[122,192],f2:[92,190],a:[172,162],a2:[206,150]},{h:[118,112],s:[174,100],f:[122,192],f2:[92,190],a:[150,118],a2:[206,150]}]},
+ bandrow:{band:1,p:[{h:[112,186],s:[116,128],f:[200,186],a:[176,146]},{h:[112,186],s:[110,128],f:[200,186],a:[128,158]}]},
+ prone:{ed:1,p:[{h:[138,188],s:[196,186],hd:[222,182],f:[48,190],a:[260,186],st:1},{h:[138,188],s:[194,174],hd:[219,163],f:[48,184],a:[212,164],st:1}]},
+ hang:{bar:1,p:[{h:[150,135],s:[150,77],f:[118,176],a:[150,14]}]},
+ pull:{bar:1,p:[{h:[150,135],s:[150,77],f:[118,176],a:[150,14]},{h:[143,90],s:[143,32],f:[112,130],a:[150,14]}]},
+ neg:{bar:1,slow:1,p:[{h:[143,90],s:[143,32],f:[112,130],a:[150,14]},{h:[150,135],s:[150,77],f:[118,176],a:[150,14]}]},
+ bridge:{p:[{h:[150,188],s:[92,188],hd:[66,186],f:[205,192],a:[150,193],ae:1},{h:[146,160],s:[96,188],hd:[70,186],f:[205,192],a:[154,193],ae:1}]},
+ bridge1:{p:[{h:[150,188],s:[92,188],hd:[66,186],f:[205,192],f2:[232,150],a:[150,193],ae:1},{h:[146,160],s:[96,188],hd:[70,186],f:[205,192],f2:[226,118],a:[154,193],ae:1}]},
+ rdl:{w:1,p:[P({a:[162,109]}),P({h:[126,109],s:[182,122],a:[172,164]})]},
+ bandrdl:{band:1,p:[P({a:[162,106]}),P({h:[126,109],s:[182,122],a:[172,164]})]},
+ rdl1:{p:[P({f2:[146,190]}),P({h:[146,106],s:[203,117],a:[205,178],f2:[57,98]})]},
+ plankk:{p:[{h:[149,174],s:[205,160],k:[107,190],f:[68,176],e:[205,192],a:[236,192]}]},
+ plank:{p:[{h:[147,172],s:[205,160],f:[56,190],st:1,e:[205,192],a:[236,192]}]},
+ plank1:{p:[{h:[147,172],s:[205,160],f:[56,190],f2:[57,190],st:1,e:[205,192],a:[236,192]},{h:[147,172],s:[205,160],f:[56,190],f2:[58,158],st:1,e:[205,192],a:[236,192]}]},
+ dead:{p:[{h:[150,188],s:[92,188],hd:[66,186],k:[150,142],f:[196,142],k2:[150,142],f2:[196,142],a:[92,125],a2:[92,125]},{h:[150,188],s:[92,188],hd:[66,186],k:[150,142],f:[196,142],k2:[195,180],f2:[240,174],a:[92,125],a2:[32,166]}]},
+ side:{p:[{h:[147,166],s:[202,148],f:[56,190],st:1,e:[205,192],a:[234,192],a2:[200,86]}]},
+ sidek:{p:[{h:[150,168],s:[204,150],k:[108,190],f:[66,190],e:[205,192],a:[234,192],a2:[202,88]}]},
+ march:{p:[P({f2:[148,192],a:[176,100],a2:[132,100]}),P({f2:[172,146],a:[134,102],a2:[182,84]})]},
+ arms:{loop:1,p:[P({a:[154,109]}),P({a:[214,50]}),P({a:[156,-14]}),P({a:[96,40]})]},
+ hinge:{p:[P({a:[160,96]}),P({h:[126,109],s:[182,122],a:[140,114]})]},
+ cat:{p:[{h:[110,146],s:[167,140],hd:[190,150],k:[110,190],f:[64,190],a:[167,194],b:-20},{h:[110,146],s:[167,140],hd:[190,122],k:[110,190],f:[64,190],a:[167,194],b:14}]},
+ lungeS:{p:[{h:[140,150],s:[142,92],f:[190,192],k2:[116,189],f2:[72,190],a:[172,132]}]},
+ fold:{p:[{h:[106,186],s:[150,148],hd:[172,136],f:[196,188],a:[194,176]}]},
+ child:{p:[{h:[98,168],s:[152,182],hd:[176,186],k:[138,190],f:[92,192],a:[214,192]}]},
+ chest:{p:[P({s:[146,47],a:[112,98],hd:[150,20]})]}
+};
+const mix=(a,b,t)=>a===undefined?b:b===undefined?a:Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*t):typeof a==='number'?a+(b-a)*t:a;
+const ik=(a,b,l,d)=>{const x=b[0]-a[0],y=b[1]-a[1],q=Math.hypot(x,y)||1,h=Math.sqrt(Math.max(0,l*l-q*q/4));return[a[0]+x/2+d*y/q*h,a[1]+y/2-d*x/q*h]};
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+const pt=a=>a.map(v=>v.toFixed(1)).join(' ');
+const draw=(key,t,bag)=>{
+ const m=M[key],n=m.p.length;let A,B,u;
+ if(n===1){A=B=m.p[0];u=0}
+ else if(m.loop){const q=t*n;A=m.p[Math.floor(q)%n];B=m.p[(Math.floor(q)+1)%n];u=q%1}
+ else{A=m.p[0];B=m.p[1];const c=m.slow?[.68,.74,.94]:[.42,.52,.88];u=t<c[0]?t/c[0]:t<c[1]?1:t<c[2]?1-(t-c[1])/(c[2]-c[1]):0;u=u*u*(3-2*u)}
+ const p={};for(const k of new Set([...Object.keys(A),...Object.keys(B)]))p[k]=mix(A[k],B[k],u);
+ if(n===1){p.s=[p.s[0],p.s[1]+Math.sin(t*6.283)*1.4]}
+ const leg=(f,k)=>`M${pt(p.h)}L${pt(k||(p.st?mid(p.h,f):ik(p.h,f,46,1)))}L${pt(f)}`;
+ const arm=(a,e)=>`M${pt(p.s)}L${pt(e||(p.ae?mid(p.s,a):ik(p.s,a,32,m.ed||-1)))}L${pt(a)}`;
+ const dx=p.s[0]-p.h[0],dy=p.s[1]-p.h[1],q=Math.hypot(dx,dy),hd=p.hd||[p.s[0]+dx/q*27,p.s[1]+dy/q*27];
+ const c=mid(p.h,p.s);if(p.b)c[1]+=p.b*2;
+ let s='<path d="M8 200H292" stroke="#fff" stroke-opacity=".45" stroke-width="4"/>';
+ if(m.box){const[x,y,w,h]=m.box;s+=`<path d="M${x} ${y+4}H${x+w}M${x+7} ${y+4}V198M${x+w-7} ${y+4}V198" stroke="#ffd21f" stroke-width="8"/>`}
+ if(m.wall)s+=`<path d="M${m.wall+4} -10V198" stroke="#ffd21f" stroke-width="8"/>`;
+ if(m.bar)s+='<path d="M100 14H200" stroke="#ffd21f" stroke-width="8"/>';
+ if(m.band)s+=`<path d="M${pt(p.a)}L${pt(p.f)}" stroke="#ffd21f" stroke-width="5"/>`;
+ s+='<g stroke="#ffb9b0" stroke-width="13">'+(p.f2?`<path d="${leg(p.f2,p.k2)}"/>`:'')+(p.a2?`<path d="${arm(p.a2)}" stroke-width="10"/>`:'')+'</g>';
+ s+=`<path d="M${pt(p.h)}Q${pt(c)} ${pt(p.s)}" stroke-width="23"/><path d="${leg(p.f,p.k)}" stroke-width="14"/><circle cx="${hd[0]}" cy="${hd[1]}" r="14.5" fill="#fff" stroke="none"/>`;
+ s+=`<path d="${arm(p.a,p.e)}" stroke="var(--red)" stroke-width="16"/><path d="${arm(p.a,p.e)}" stroke-width="11"/>`;
+ if(m.w){const[x,y]=p.a;s+=bag?`<path d="M${x-7} ${y+6}q7 -12 14 0" stroke="#ffd21f" stroke-width="4"/><rect x="${x-14}" y="${y+5}" width="28" height="${key==='press'?18:23}" rx="6" fill="#ffd21f" stroke="none"/>`:`<path d="M${x-12} ${y}H${x+12}" stroke="#ffd21f" stroke-width="5"/><path d="M${x-13} ${y-8}V${y+8}M${x+13} ${y-8}V${y+8}" stroke="#ffd21f" stroke-width="8"/>`}
+ return s};
+const fig=(key,bag,still)=>`<svg viewBox="0 -28 300 234" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${still?'':`data-m="${key}" data-bag="${bag?1:''}"`}>${draw(key,M[key].loop?.25:.47,bag)}</svg>`;
+const still=matchMedia('(prefers-reduced-motion: reduce)');let lastF=0;
+const loop=ts=>{requestAnimationFrame(loop);if(still.matches||ts-lastF<30)return;lastF=ts;
+ document.querySelectorAll('svg[data-m]').forEach(e=>{const m=M[e.dataset.m],d=m.slow?5200:3400;e.innerHTML=draw(e.dataset.m,(ts%d)/d,e.dataset.bag)})};
+
+/* ---------- Жаттығулар ---------- */
+/* n атауы, ru орысшасы, m сурет, u 's' секунд, e құрал, w салмақпен, side әр жаққа, r ауқым */
+const E={
+ chair:{n:'Орындыққа отырып-тұру',ru:'приседания на стул',m:'chair',r:[8,15],c:['Орындықтың алдында аяқты иық енімен қойып тұрыңыз.','Бөксені артқа беріп, орындыққа жеңіл тиіңіз де, қайта тұрыңыз.','Өкше еденнен көтерілмесін, тізе ішке құламасын.']},
+ squat:{n:'Отырып-тұру',ru:'приседания',m:'squat',r:[10,15],c:['Аяқ иық енінде, аяқ ұшы сәл сыртқа қараған.','Сан еденге параллель болғанша отырыңыз, арқа түзу.','Өкшемен итеріп тұрыңыз, жоғарыда дем шығарыңыз.']},
+ slow:{n:'Баяу отырып-тұру',ru:'медленные приседания',m:'slowsquat',r:[8,12],c:['3 секунд бойы баяу төмен түсіңіз.','Төменде 1 секунд кідіріңіз.','Бір қарқынмен жоғары тұрыңыз.']},
+ bagsq:{n:'Рюкзакпен отырып-тұру',ru:'приседания с рюкзаком',m:'gob',bag:1,w:1,r:[8,15],c:['Кітап салынған рюкзакты кеудеге қысып ұстаңыз.','Арқаны түзу ұстап, баяу отырыңыз.','Өкшемен итеріп тұрыңыз.']},
+ dbsq:{n:'Гантельмен отырып-тұру',ru:'гоблет-присед',m:'gob',e:'db',w:1,k0:10,r:[8,12],c:['Бір гантельді кеуде тұсында екі қолмен ұстаңыз.','Шынтақ тізенің арасына түскенше отырыңыз.','Кеудені көтеріңкі ұстап тұрыңыз.']},
+ wall:{n:'Қабырғадан итерілу',ru:'отжимания от стены',m:'wall',r:[10,15],c:['Алақанды кеуде деңгейінде қабырғаға қойыңыз.','Денені түзу ұстап, қабырғаға жақындаңыз.','Дем шығарып, итеріліңіз.']},
+ incl:{n:'Үстелден итерілу',ru:'отжимания от стола',m:'incl',r:[8,15],c:['Қозғалмайтын берік үстелге немесе диван шетіне тіреліңіз.','Шынтақты денеден 45° ұстап, кеудені жақындатыңыз.','Бастан өкшеге дейін дене бір түзу сызықта болсын.']},
+ knee:{n:'Тізерлеп итерілу',ru:'отжимания с колен',m:'knee',r:[8,15],c:['Тізе астына жұмсақ төсеніш салыңыз.','Бастан тізеге дейін түзу сызық сақтаңыз.','Кеудені еденге жақындатып, итеріліңіз.']},
+ push:{n:'Еденнен итерілу',ru:'отжимания',m:'push',r:[6,15],c:['Алақан иықтан сәл кеңірек, іш пен бөксе қатайған.','Кеуде еденге жақындағанша түсіңіз.','Бел салбырамасын, мойын түзу болсын.']},
+ decl:{n:'Аяқты биікке қойып итерілу',ru:'отжимания, ноги на стуле',m:'decl',r:[6,12],c:['Аяқты берік орындыққа қойыңыз.','Ішті қатайтып, баяу түсіңіз.','Бел салбыраса, жеңілірегіне ауысыңыз.']},
+ bagrow:{n:'Рюкзакты белге тарту',ru:'тяга рюкзака в наклоне',m:'row',bag:1,w:1,r:[10,15],c:['Тізені сәл бүгіп, арқаны түзу ұстап еңкейіңіз.','Рюкзакты белге қарай тартыңыз, жауырынды қосыңыз.','Баяу төмен түсіріңіз, арқаны дөңестемеңіз.']},
+ bagrow1:{n:'Рюкзакты бір қолмен тарту',ru:'тяга рюкзака одной рукой',m:'row1',bag:1,w:1,side:1,r:[8,15],c:['Бос қолмен берік орындыққа тіреліңіз.','Шынтақты жамбасқа қарай тартыңыз.','Денені бұрмай, баяу түсіріңіз.']},
+ bandrow:{n:'Резеңкені отырып тарту',ru:'тяга резинки сидя',m:'bandrow',e:'band',r:[10,15],c:['Резеңкені табаннан өткізіп, сырғып кетпейтінін тексеріңіз.','Арқаны тік ұстап, шынтақты артқа тартыңыз.','Жауырынды 1 секунд қосып тұрыңыз.']},
+ dbrow:{n:'Гантельді бір қолмен тарту',ru:'тяга гантели в наклоне',m:'row1',e:'db',w:1,k0:8,side:1,r:[8,12],c:['Бос қолмен орындыққа тіреліңіз, арқа түзу.','Гантельді жамбасқа қарай тартыңыз.','Баяу, толық түсіріңіз.']},
+ bridge:{n:'Бөксе көпірі',ru:'ягодичный мостик',m:'bridge',r:[10,20],c:['Шалқадан жатып, тізені бүгіңіз.','Өкшемен итеріп, жамбасты көтеріңіз.','Жоғарыда бөксені 1 секунд қысыңыз.']},
+ bridge3:{n:'Кідіріспен бөксе көпірі',ru:'мостик с паузой',m:'bridge',r:[10,15],c:['Жамбасты көтеріп, жоғарыда 3 секунд ұстаңыз.','Белді емес, бөксені қатайтыңыз.','Еденге толық жатпай, қайта көтеріңіз.']},
+ bridge1:{n:'Бір аяқпен бөксе көпірі',ru:'мостик на одной ноге',m:'bridge1',side:1,r:[6,12],c:['Бір аяқты түзулеп көтеріңіз.','Еденде тұрған өкшемен итеріліңіз.','Жамбас бір жаққа қисаймасын.']},
+ plankk:{n:'Тізерлеп планк',ru:'планка на коленях',m:'plankk',u:'s',r:[20,45],c:['Шынтақ дәл иықтың астында.','Бастан тізеге дейін түзу сызық.','Демді ұстамай, бірқалыпты дем алыңыз.']},
+ plank:{n:'Планк',ru:'планка',m:'plank',u:'s',r:[20,60],c:['Шынтақ иық астында, аяқ түзу.','Іш пен бөксені қатайтыңыз.','Бел салбыраса, тоқтаңыз.']},
+ plank1:{n:'Аяқты көтеріп планк',ru:'планка с подъёмом ноги',m:'plank1',u:'s',r:[20,45],c:['Планк қалпында тұрыңыз.','Аяқты кезек-кезек 10 см көтеріңіз.','Жамбас бұрылмасын.']},
+ split:{n:'Адымдап отырып-тұру',ru:'сплит-присед',m:'split',side:1,r:[8,12],c:['Бір аяқ алда, екіншісі артта; қажет болса қабырғадан ұстаңыз.','Артқы тізені еденге жақындатып, тік түсіңіз.','Алдыңғы өкшемен итеріп көтеріліңіз.']},
+ rev:{n:'Артқа адымдау',ru:'обратные выпады',m:'rev',side:1,r:[8,12],c:['Тік тұрып, бір аяқпен артқа адымдаңыз.','Екі тізе де шамамен 90° бүгілсін.','Алдыңғы аяқпен итеріп, орнына келіңіз.']},
+ bulg:{n:'Артқы аяқ орындықта отырып-тұру',ru:'болгарские выпады',m:'bulg',side:1,r:[6,12],c:['Артқы аяқтың ұшын берік орындыққа қойыңыз.','Алдыңғы аяққа салмақ салып, баяу түсіңіз.','Тепе-теңдік үшін қабырғадан ұстауға болады.']},
+ dbsplit:{n:'Гантельмен адымдап отыру',ru:'сплит-присед с гантелями',m:'split',e:'db',w:1,k0:5,side:1,r:[8,12],c:['Екі қолда гантель, кеуде тік.','Артқы тізені еденге жақындатыңыз.','Алдыңғы өкшемен итеріңіз.']},
+ bagpress:{n:'Рюкзакты жоғары көтеру',ru:'жим рюкзака стоя',m:'press',bag:1,w:1,r:[8,15],c:['Рюкзакты иық тұсында екі қолмен ұстаңыз.','Іш пен бөксені қатайтып, төбеге қарай итеріңіз.','Белді артқа шалқайтпаңыз.']},
+ pike:{n:'Жамбасты көтеріп итерілу',ru:'отжимания уголком',m:'pike',r:[5,12],c:['Жамбасты жоғары көтеріп, бұрыш жасаңыз.','Төбені алақанның алдына қарай түсіріңіз.','Иық ауырса, рюкзакпен көтеруге қайтыңыз.']},
+ bandpress:{n:'Резеңкені жоғары көтеру',ru:'жим резинки стоя',m:'bandpress',e:'band',r:[8,15],c:['Резеңкені екі табанмен мықтап басыңыз.','Иықтан төбеге қарай итеріңіз.','Баяу қайтарыңыз.']},
+ dbpress:{n:'Гантельді жоғары көтеру',ru:'жим гантелей стоя',m:'press',e:'db',w:1,k0:5,r:[8,12],c:['Гантельдерді иық тұсында ұстаңыз.','Ішті қатайтып, жоғары итеріңіз.','Белді шалқайтпай, баяу түсіріңіз.']},
+ prone:{n:'Етпетінен жатып тарту',ru:'тяга лёжа на животе',m:'prone',r:[10,15],c:['Етпетінен жатып, қолды алға созыңыз.','Кеудені сәл көтеріп, шынтақты бүйірге тартыңыз.','Еденге қараңыз, мойынды шалқайтпаңыз.']},
+ prone2:{n:'Кідіріспен жатып тарту',ru:'тяга лёжа с паузой',m:'prone',r:[8,15],c:['Шынтақты бүйірге тартып, 3 секунд ұстаңыз.','Жауырынды төмен әрі бір-біріне қосыңыз.','Баяу алға созыңыз.']},
+ hang:{n:'Белтемірге асылу',ru:'вис на турнике',m:'hang',e:'bar',u:'s',r:[15,40],c:['Белтемірді иық енімен ұстаңыз.','Иықты құлақтан төмен тартып асылыңыз.','Белтемірдің берік бекітілгенін тексеріңіз.']},
+ neg:{n:'Белтемірден баяу түсу',ru:'негативные подтягивания',m:'neg',e:'bar',r:[3,6],c:['Орындыққа шығып, иек белтемірден жоғары қалыпқа келіңіз.','3–5 секунд бойы баяу түсіңіз.','Секірмей, қайтадан орындыққа шығыңыз.']},
+ pull:{n:'Белтемірге тартылу',ru:'подтягивания',m:'pull',e:'bar',r:[3,10],c:['Жауырыннан бастап тартылыңыз.','Иек белтемірден өтсін, тербелмеңіз.','Толық, баяу түсіңіз.']},
+ bagrdl:{n:'Рюкзакпен еңкею',ru:'румынская тяга с рюкзаком',m:'rdl',bag:1,w:1,r:[10,15],c:['Рюкзакты сан алдында ұстаңыз, тізе сәл бүгілген.','Жамбасты артқа беріп, арқа түзу күйде еңкейіңіз.','Санның арты тартылғанда, бөксемен түзуленіңіз.']},
+ rdl1:{n:'Бір аяқпен еңкею',ru:'тяга на одной ноге',m:'rdl1',side:1,r:[6,12],c:['Бір аяқта тұрып, тізені сәл бүгіңіз.','Екінші аяқты артқа созып, алға еңкейіңіз.','Тепе-теңдік үшін қабырғаға жақын тұрыңыз.']},
+ dbrdl:{n:'Гантельмен еңкею',ru:'румынская тяга с гантелями',m:'rdl',e:'db',w:1,k0:8,r:[8,12],c:['Гантельдер санға жақын жүрсін.','Жамбасты артқа беріп, арқаны түзу ұстаңыз.','Бөксені қысып түзуленіңіз.']},
+ bandrdl:{n:'Резеңкемен еңкею',ru:'румынская тяга с резинкой',m:'bandrdl',e:'band',r:[10,15],c:['Резеңкені екі табанмен басып, ұштарын сан тұсында ұстаңыз.','Жамбасты артқа беріп, арқа түзу күйде еңкейіңіз.','Бөксені қысып түзуленіңіз, резеңке жоғарыда керіліп тұрсын.']},
+ dead:{n:'Шалқадан қол-аяқ созу',ru:'«мёртвый жук»',m:'dead',side:1,r:[6,12],c:['Белді еденге нығыз басып жатыңыз.','Қарама-қарсы қол мен аяқты баяу созыңыз.','Бел еденнен көтерілсе, аяқты азырақ созыңыз.']},
+ sidek:{n:'Тізерлеп бүйір планк',ru:'боковая планка с колен',m:'sidek',u:'s',side:1,r:[15,40],c:['Шынтақ иық астында, тізе бүгілген.','Жамбасты көтеріп, денені түзу ұстаңыз.','Алға не артқа құламаңыз.']},
+ side:{n:'Бүйір планк',ru:'боковая планка',m:'side',u:'s',side:1,r:[15,45],c:['Шынтақ дәл иық астында.','Аяқты түзулеп, жамбасты көтеріңіз.','Бірқалыпты дем алыңыз.']}
+};
+const S={
+ squat:{n:'Аяқ',d:'squat',l:['chair','squat','slow','bagsq','dbsq']},
+ push:{n:'Кеуде',d:'incl',l:['wall','incl','knee','push','decl']},
+ row:{n:'Арқа',d:'bagrow',l:['bagrow','bagrow1','bandrow','dbrow']},
+ bridge:{n:'Бөксе',d:'bridge',l:['bridge','bridge3','bridge1']},
+ plank:{n:'Іш',d:'plankk',l:['plankk','plank','plank1']},
+ lunge:{n:'Аяқ, бір жақтап',d:'split',l:['split','rev','bulg','dbsplit']},
+ press:{n:'Иық',d:'bagpress',l:['bagpress','pike','bandpress','dbpress']},
+ pull:{n:'Арқаның үсті',d:'prone',l:['prone','prone2','hang','neg','pull']},
+ hinge:{n:'Санның арты',d:'bagrdl',l:['bagrdl','rdl1','bandrdl','dbrdl']},
+ side:{n:'Іш, қырынан',d:'dead',l:['dead','sidek','side']}
+};
+const D={A:['squat','push','row','bridge','plank'],B:['lunge','press','pull','hinge','side']};
+const WU=[['march','Орнында жүру','Тізені көтеріп, қолды сермеңіз'],['arms','Қолды айналдыру','Жартысында бағытын ауыстырыңыз'],['cat','Арқаны иіп-жазу','Төрт тағандап, баяу қозғалыңыз'],['hinge','Жамбастан еңкею','Қолды белге қойып, арқаны түзу ұстаңыз'],['squat','Жеңіл отырып-тұру','Терең отырмай, асықпаңыз']];
+const CD=[['lungeS','Жамбастың алдын созу','Жартысында аяқты ауыстырыңыз'],['fold','Санның артын созу','Серпілмей, баяу еңкейіңіз'],['chest','Кеудені созу','Қолды артқа айқастырып, кеудені ашыңыз'],['child','Арқаны босату','Терең әрі баяу дем алыңыз']];
+/* ---------- Тамақ: 100 г-дағы ккал, ақуыз, май, көмірсу, талшық, қаныққан май (USDA) ---------- */
+const K={
+ oat:['Сұлы жармасы',379.0,13.2,6.5,67.7,10.1,1.1],
+ buck:['Қарақұмық, құрғақ',346.0,11.7,2.7,75.0,10.3,0.6],
+ rice:['Күріш, құрғақ',374.0,7.5,1.0,80.9,1.8,0.3],
+ pasta:['Макарон, құрғақ',371.0,13.0,1.5,74.7,3.2,0.3],
+ barley:['Арпа жармасы, құрғақ',352.0,9.9,1.2,77.7,15.6,0.2],
+ lent:['Жасымық, құрғақ',352.0,24.6,1.1,63.4,10.7,0.1],
+ bean:['Үрмебұршақ, құрғақ',337.0,22.5,1.1,61.3,15.2,0.1],
+ pot:['Картоп',86.0,1.7,0.1,20.0,1.8,0.0],
+ bread:['Қара бидай наны',259.0,8.5,3.3,48.3,5.8,0.6],
+ egg:['Жұмыртқа',143.0,12.6,9.5,0.7,0,3.1],
+ chick:['Тауық төсі, піскен',151.0,29.0,3.0,0,0,0.8],
+ beef:['Майсыз сиыр еті, піскен',221,32.2,9.2,0,0,3.6],
+ horse:['Майсыз жылқы еті, піскен',175.0,28.1,6.1,0,0,1.9],
+ carp:['Тұқы балық, піскен',162.0,22.9,7.2,0,0,1.4],
+ trout:['Форель, піскен',168.0,23.8,7.4,0,0,1.6],
+ tuna:['Тунец, өз сөліндегі консерві',86.0,19.4,1.0,0,0,0.2],
+ curd:['Сүзбе 2%',81.0,10.5,2.3,4.8,0,1.2],
+ kefir:['Айран не кефир 2%',56.0,4.1,2.0,5.3,0,1.2],
+ milk:['Сүт 2%',50.0,3.3,2.0,4.8,0,1.3],
+ cream:['Қаймақ 12%',135.0,2.9,12.0,4.3,0,7.5],
+ oil:['Күнбағыс майы',884.0,0,100.0,0,0,10.3],
+ nut:['Жаңғақ',654.0,15.2,65.2,13.7,6.7,6.1],
+ apple:['Алма',52.0,0.3,0.2,13.8,2.4,0.0],
+ ban:['Банан',89.0,1.1,0.3,22.8,2.6,0.1],
+ rais:['Мейіз',299.0,3.3,0.3,79.3,4.5,0.1],
+ honey:['Бал',304.0,0.3,0,82.4,0.2,0],
+ cab:['Қырыққабат',25.0,1.3,0.1,5.8,2.5,0.0],
+ car:['Сәбіз',41.0,0.9,0.2,9.6,2.8,0.0],
+ beet:['Қызылша',44.0,1.7,0.2,10.0,2.0,0.0],
+ tom:['Қызанақ',18.0,1.0,0.1,4.0,0.7,0.0],
+ cuc:['Қияр',15.0,0.7,0.1,3.6,0.5,0.0],
+ on:['Пияз',40.0,1.1,0.1,9.3,1.7,0.0],
+ pep:['Тәтті бұрыш',26.0,1.0,0.3,6.0,2.1,0.1],
+ pum:['Асқабақ',26.0,1.0,0.1,6.5,0.5,0.1]
+};
+/* Әр тамақ: [атауы, 'өнім:грамм'; * белгісі бар мөлшер калорияға қарай өзгереді] */
+const MT=['Таңғы ас','Түскі ас','Бесін ас','Кешкі ас'];
+const FD=[
+ [['Сүтке піскен сұлы ботқасы, жұмыртқа','oat:70* milk:250 egg:110 apple:150'],['Тауық еті, қарақұмық, қырыққабат салаты','chick:120 buck:85* cab:150 car:60 oil:10*'],['Сүзбе, банан, жаңғақ','curd:200 ban:120 nut:12*'],['Сиыр еті мен картоп қуырдағы','beef:100 pot:350* on:50 tom:150 cuc:100 oil:7* bread:50*']],
+ [['Қызанақ қосылған омлет, нан','egg:165 tom:150 milk:50 bread:90*'],['Балық, күріш, сәбіз салаты','carp:140 rice:85* car:120 cab:100 oil:8*'],['Айран, сұлы, мейіз','kefir:350 oat:45* rais:20*'],['Тауық қосылған жасымық көжесі','lent:75 chick:70 car:80 on:50 pot:150* oil:8* bread:60*']],
+ [['Бал мен алма қосылған сұлы ботқасы, сүзбе','oat:75* milk:200 curd:100 apple:150 honey:12*'],['Жылқы еті, картоп, көкөніс','horse:120 pot:350* car:80 on:60 cab:120 oil:7* bread:40*'],['Жұмыртқа, нан, қияр','egg:110 bread:60* cuc:150'],['Тауық қосылған қарақұмық, қызылша салаты','chick:110 buck:75* beet:150 oil:9*']],
+ [['Сүзбе, банан, нан','curd:220 ban:130 honey:10* bread:70*'],['Сиыр еті қосылған макарон','beef:100 pasta:95* tom:200 on:50 oil:6*'],['Айран, алма, жаңғақ','kefir:350 apple:180 nut:15*'],['Балық, картоп, қырыққабат','carp:150 pot:350* cab:180 oil:7* bread:50*']],
+ [['Сүтке піскен қарақұмық, жұмыртқа','buck:70* milk:250 egg:110 apple:150'],['Тауық қосылған палау, салат','chick:120 rice:90* car:120 on:50 tom:120 cuc:100 oil:11*'],['Сүзбе, мейіз, жаңғақ','curd:200 rais:25* nut:10*'],['Үрмебұршақ пен тунец, нан','bean:70 tuna:90 pep:120 on:40 oil:9* bread:80*']],
+ [['Сұлы ботқасы, жұмыртқа, банан','oat:70* milk:250 egg:110 ban:120'],['Сиыр еті қосылған борщ, нан','beef:100 beet:120 cab:120 car:60 pot:200* on:40 cream:20 oil:7* bread:90*'],['Айран, нан, алма','kefir:350 bread:50* apple:150'],['Форель, күріш, көкөніс','trout:140 rice:85* pep:120 cuc:120 oil:4*']],
+ [['Асқабақ қосылған сұлы ботқасы, сүзбе','oat:75* milk:200 pum:150 curd:120 honey:12*'],['Үйде жасалған ет пен арпа көжесі','horse:110 barley:75* car:80 on:50 kefir:150 oil:7* bread:50*'],['Жұмыртқа, нан, қызанақ','egg:110 bread:60* tom:150'],['Тауық төсі, картоп, салат','chick:120 pot:350* cab:120 cuc:120 oil:12*']]
+];
+const PAL=[[1.4,'Көбіне отырамын'],[1.55,'Аралас'],[1.75,'Қол еңбегі']],GOAL=[[0,'Салмақты сақтау'],[250,'Бұлшықет қосу'],[-400,'Май азайту']];
+const VEG=/^(apple|ban|cab|car|beet|tom|cuc|on|pep|pum)$/;
+const parse=s=>s.split(' ').map(q=>{const[a,g]=q.split(':');return{k:a,g:parseInt(g),x:g.endsWith('*')}});
+const sum=L=>L.reduce((t,i)=>{for(let j=0;j<6;j++)t[j]+=K[i.k][j+1]*i.g/100;return t},[0,0,0,0,0,0]);
+/* Белгіленген ккал-ға келтіру: ақуыз көздері мен көкөніс тұрақты, жарма-нан-май өзгереді */
+const fit=(meals,kcal)=>{const M=meals.map(m=>parse(m[1])),all=M.flat(),fx=sum(all.filter(i=>!i.x))[0],fl=sum(all.filter(i=>i.x))[0],r=Math.max(.35,Math.min(2.2,(kcal-fx)/fl));
+ M.forEach(m=>m.forEach(i=>{if(i.x){const st=i.g<30?1:5;i.g=Math.max(st,Math.round(i.g*r/st)*st)}}));return M};
+const EQ={band:'Резеңке',db:'Гантель',bar:'Белтемір (турник)'};
+const DN=['Дс','Сс','Ср','Бс','Жм','Сб','Жс'],DF=['дүйсенбі','сейсенбі','сәрсенбі','бейсенбі','жұма','сенбі','жексенбі'],MN=['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
+
+/* ---------- Сақтау: алдымен телефонда, сосын аккаунтта ---------- */
+/* ALONE: Claude-дан тыс, өз сайтында ашылған нұсқа (build-site.py қосады): жазба телефонда, көшірмесі файлда */
+const ALONE=document.documentElement.hasAttribute('data-alone');
+const KEY='kush.v1';let C={uid:null,docs:{},dirty:{}},db=null,base=null,sync='wait',flushing=false;
+for(const k of [KEY+'.bak',KEY])try{const c=JSON.parse(localStorage.getItem(k));if(c&&c.docs)C=c}catch{}
+let kept=true;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(C));kept=true}catch{kept=false}};
+if(ALONE)try{localStorage.setItem(KEY+'.bak',JSON.stringify(C));navigator.storage?.persist?.()}catch{}
+const DEF={lv:{},eq:[],days:[0,2,4],sets:0,rest:90,sound:true,ok:false,kg:{},goal:250,pal:1.55,adj:0,sw:{},age:40,cm:170,kg0:70};
+/* Бастапқы құрал: турник пен резеңке. Құралды өзі өзгерткенше (eqSet) екеуі де қосулы, бұрын таңдаған жаттығулары сақталады */
+/* Мақсат: бұлшықет қосу; қолмен өзгертсе (goalSet), сол сақталады */
+const cfg=()=>{const c={...DEF,...C.docs.settings};if(!c.goalSet)c.goal=250;return c.eqSet?c:{...c,eq:[...new Set([...c.eq,'bar','band'])],lv:{row:'bandrow',press:'bandpress',hinge:'bandrdl',pull:'hang',...c.lv}}};
+const put=(id,v)=>{if(v)C.docs[id]=JSON.parse(JSON.stringify(v));else delete C.docs[id];if(!ALONE)C.dirty[id]=(C.dirty[id]||0)+1;keep();flush()};
+/* Баптаудың қай өрісі өзгергені есте тұрады: жаңа құрылғы аккаунттағы ескі баптауды өшіріп тастамауы үшін */
+const save=o=>{C.sk=[...new Set([...(C.sk||[]),...Object.keys(o)])];put('settings',{...cfg(),...o})};
+const flush=async()=>{if(!db||flushing)return;flushing=true;const bad=new Set();let id;
+ /* Жіберу кезінде қосылған жазбалар да осы айналымда кетеді */
+ while((id=Object.keys(C.dirty).find(k=>!bad.has(k)))){const n=C.dirty[id],v=C.docs[id],r=db.doc(base+'/'+id);
+  try{if(v)await r.set(v);else await r.delete();if(C.dirty[id]===n){delete C.dirty[id];if(id==='settings')C.sk=[]}keep()}catch{bad.add(id)}}
+ sync=bad.size?'err':'ok';flushing=false;if(bad.size)setTimeout(flush,15000);paintSync()};
+const paintSync=()=>{const e=document.getElementById('sync');if(e)e.textContent=syncT()};
+const syncT=()=>ALONE?(kept?'Барлық жазба осы телефонда сақталған.':'Телефон жазбаны сақтай алмады. Safari-дің жеке терезесінде емес, кәдімгі терезесінде ашыңыз.'):sync==='ok'&&!Object.keys(C.dirty).length?'Барлық жазба Claude аккаунтыңызда сақталған.':sync==='err'?'Байланыс жоқ. Жазбалар осы телефонда тұр, желі шыққанда жіберіледі.':sync==='off'?'Жазбалар тек осы құрылғыда сақталып тұр. Аккаунтта сақтау үшін Claude-қа кіріп ашыңыз.':'Аккаунтпен байланысуда…';
+const connect=async()=>{if(ALONE)return;try{
+ const [d,u]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);const uid=u&&await u.id();
+ if(!d||!uid){sync='off';return paintSync()}
+ if(C.uid&&C.uid!==uid){C={uid,docs:{},dirty:{}};W=null;render()}C.uid=uid;keep();
+ base='data/users/'+uid;
+ const ready=()=>{if(!db){db=d;sync='ok';flush()}};let timer;
+ const listen=()=>d.collection(base).onSnapshot(s=>{
+  const seen={};s.docs.forEach(x=>{seen[x.id]=1;const v=JSON.parse(JSON.stringify(x.data()));if(!C.dirty[x.id])C.docs[x.id]=v;
+   else if(x.id==='settings'&&!db&&C.docs.settings){const o={...v};(C.sk||[]).forEach(k=>o[k]=C.docs.settings[k]);C.docs.settings=o}});
+  if(!s.metadata?.fromCache){for(const id in C.docs)if(!seen[id]&&!C.dirty[id])delete C.docs[id];clearTimeout(timer);ready()}
+  else if(!db&&!timer)timer=setTimeout(ready,10000);
+  keep();if(!open&&!C.dirty.draft)W=C.docs.draft||null;if(!(W&&open)&&!dlg.open&&!/INPUT|SELECT/.test(document.activeElement?.tagName))render();else paintSync()
+ },e=>{sync='err';paintSync();if(e?.code==='unavailable')setTimeout(listen,30000)});listen();
+}catch{sync='off';paintSync()}};
+
+/* ---------- Көмекші ---------- */
+const $=i=>document.getElementById(i),app=$('app'),dlg=$('dlg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const dk=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const wd=d=>(d.getDay()+6)%7;
+const mon=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()-wd(d));
+const fd=t=>{const d=new Date(t);return`${d.getDate()} ${MN[d.getMonth()]}`};
+const num=v=>String(Math.round(v*10)/10).replace('.',',');
+const num2=v=>v.toFixed(2).replace('.',',');
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const logs=()=>Object.entries(C.docs).filter(([k])=>k.startsWith('w-')).map(([id,v])=>({id,...v})).sort((a,b)=>a.t-b.t);
+const weights=()=>Object.entries(C.docs).filter(([k])=>k.startsWith('b-')).map(([id,v])=>({id,...v})).sort((a,b)=>a.d<b.d?-1:1);
+const has=(id,c=cfg())=>!E[id].e||c.eq.includes(E[id].e);
+const lv=(slot,c=cfg())=>{const x=c.lv[slot];return x&&E[x]&&has(x,c)?x:S[slot].d};
+const nextType=()=>{const l=logs().at(-1);return l&&l.type==='A'?'B':'A'};
+const nSets=s=>{const n=logs().length;return cfg().sets||(n<6?2:n<18||!['push','row','press','pull'].includes(s)?3:4)};
+const lastOf=id=>{for(const l of logs().reverse()){const e=l.ex.find(x=>x.id===id&&x.r.length);if(e)return e}};
+const unit=e=>(e.u?'сек':'рет');
+const aim=id=>{const e=E[id],l=lastOf(id);if(!l)return e.r[0];const m=Math.min(...l.r);return Math.max(e.r[0],Math.min(e.r[1],m+(e.u?5:1)))};
+const rng=e=>`${e.r[0]}–${e.r[1]} ${unit(e)}${e.side?', әр жаққа':''}`;
+const tst=$('toast');let toastT;const toast=(t,b,fn)=>{const x=tst;(dlg.open?dlg:document.body).append(x);x.textContent=t;if(b){const k=document.createElement('button');k.textContent=b;k.onclick=()=>{x.hidden=true;fn()};x.append(k)}x.classList.toggle('up',!!(W&&open));x.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>x.hidden=true,6000)};
+let ac;const wake=()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch{}};
+const beep=(f=880,d=.16)=>{if(!cfg().sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
+let lock;const awake=async on=>{try{if(on&&!lock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null}else if(!on&&lock){lock.release();lock=null}}catch{}};
+
+const setEq=(eq,extra)=>{const c=cfg(),L={...c.lv};for(const s in S){const own=S[s].l.filter(i=>E[i].e&&eq.includes(E[i].e)),add=own.filter(i=>!c.eq.includes(E[i].e));
+ if(add.length&&!(E[L[s]]?.e==='db'&&eq.includes('db')))L[s]=add.find(i=>E[i].e==='db')||add[0];else if(E[L[s]]?.e&&!eq.includes(E[L[s]].e)){if(own.length)L[s]=own[0];else delete L[s]}}
+ save({eq,lv:L,eqSet:true,...extra})};
+/* ---------- Рацион есебі ---------- */
+let fday=wd(new Date());
+const curW=()=>weights().at(-1)?.kg||cfg().kg0;
+const bmr=()=>{const c=cfg();return 10*curW()+6.25*c.cm-5*c.age+5};
+const kcalT=()=>{const c=cfg();return Math.max(1600,Math.round((bmr()*c.pal+c.goal+c.adj)/50)*50)};
+const src=(d,m)=>cfg().sw[d+'-'+m]??d;
+const dayM=d=>fit(MT.map((_,m)=>FD[src(d,m)][m]),kcalT());
+const amt=x=>x.k==='egg'?Math.round(x.g/55)+' дана':x.k==='milk'||x.k==='kefir'?x.g+' мл':x.g+' г';
+/* Күнделік: әр күні нақты желінген тамақ, кейін мәзір өзгерсе де сол қалпында қалады */
+const ate=k=>{const n=C.docs['n-'+k];if(!n?.m?.length)return null;const d=wd(new Date(k+'T12:00')),L=n.m.slice().sort().map(i=>{if(n.e?.[i])return n.e[i];const q=sum(dayM(d)[i]);return[FD[src(d,i)][i][0],Math.round(q[0]),Math.round(q[1])]});return{L,k:L.reduce((a,x)=>a+x[1],0),p:L.reduce((a,x)=>a+x[2],0)}};
+const shopL=()=>{const T={};DN.forEach((_,d)=>dayM(d).flat().forEach(x=>T[x.k]=(T[x.k]||0)+x.g));return Object.keys(K).filter(k=>T[k]).map(k=>{let g=T[k];if(/^(chick|beef|horse|carp|trout)$/.test(k))g/=.75;return[k,k==='egg'?Math.round(g/55)+' дана':g>=1000?num(Math.ceil(g/100)/10)+(/^(milk|kefir)$/.test(k)?' л':' кг'):Math.ceil(g/10)*10+(k==='kefir'||k==='milk'?' мл':' г')]})};
+const SCI=[
+ ['Аптасына 3 рет бүкіл дене','Барлық ірі бұлшықетті аптасына кемі 2 рет жаттықтыру ұсынылады. Күшке әр жаттығуда 2–3 тәсіл, бұлшықет өсуіне әр топқа аптасына шамамен 10 тәсіл жақсы. Сондықтан тәсіл саны 2-ден 4-ке дейін біртіндеп өседі. Резеңке мен үйдегі жаттығулар да күш қосады.','ACSM 2026: 137 жүйелі шолу, 30 000-нан астам адам','https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823'],
+ ['2 қайталауға күш қалдыру','Бұлшықет өсуі үшін мүлде жасай алмай қалғанша жаттығудың айқын артықшылығы табылмады. Сондықтан тәсілді шегіне жақын жерде тоқтатасыз. Нақты «2» саны осыдан шыққан практикалық таңдау.','Refalo, 2022: 15 зерттеу','https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748'],
+ ['Өз салмағы, резеңке, рюкзак','Шегіне дейін жасағанда жеңіл де, ауыр да салмақ бұлшықетті ұқсас өсіреді. Ал максималды күшке ауырырақ салмақ тиімдірек. Сол себепті қосымша қиынырақ жаттығуға өтуді не салмақ қосуды ұсынады.','Lopez, 2021: 28 зерттеу, 747 адам','https://pmc.ncbi.nlm.nih.gov/articles/pmc8126497'],
+ ['90 секунд демалыс','60 секундтан ұзақ демалыс бұлшықет өсуіне сәл пайдалы, ал 90 секундтан асқанда айтарлықтай айырма жоқ.','Singer, 2024: 9 зерттеу','https://pubmed.ncbi.nlm.nih.gov/39205815/'],
+ ['Ақуыз: дененің 1 кг-ына кемі 1,6 г','Орта есеппен осы мөлшерден асқанда қосымша бұлшықет өсімі байқалмаған. Дәл шегі белгісіз: сенімділік аралығы 1,0–2,2 г. Мәзірдегі мөлшер осы аралықта.','Morton, 2018: 49 зерттеу, 1863 адам','https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/'],
+ ['Ақуызды 4 тамаққа бөлу','Жаттығатын адамдарға күніне 1,4–2,0 г/кг, әр тамаққа 20–40 г, әр 3–4 сағат сайын деп ұсынылады. Мәзірдің кейбір тамағында бұл мөлшерден сәл аз не көп болады.','ISSN ұстанымы, 2017','https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153'],
+ ['Калория есебі','Тыныштықтағы шығын: 10 × салмақ + 6,25 × бой − 5 × жас + 5. Ол қозғалыс коэффициентіне көбейтіледі. Коэффициент пен мақсатқа қосылатын калория менің шамалауым, сондықтан таразыға қарап түзетіледі.','Mifflin, 1990: 498 адам','https://pubmed.ncbi.nlm.nih.gov/2305711/'],
+ ['Бұлшықет қосу үшін аздап артық калория','Калорияны 5–20%-ға арттыру не аптасына дене салмағының 0,25–0,5%-ын қосу ұсынылады. Одан көп жегенде негізінен май қосылған. Қосымша 250 ккал, яғни шамамен 10% қосады. Зерттеу шағын әрі жаттыққан адамдармен өткен.','Helms, 2023: 17 адам, 8 апта','https://pmc.ncbi.nlm.nih.gov/articles/PMC10620361/'],
+ ['Мәзірдің сапасы','Күніне кемі 400 г көкөніс пен жеміс, кемі 25 г талшық, 5 г-нан аз тұз. Май калорияның 30%-ынан, қаныққан май 10%-ынан, бос қант 10%-ынан аспауы керек.','ДДҰ, салауатты тамақтану','https://www.who.int/news-room/fact-sheets/detail/healthy-diet'],
+ ['Өнімдердің құрамы','Калория мен ақуыз USDA кестесіндегі орташа мәндерден алынған, дүкендегі өнімде сәл өзгеше болуы мүмкін.','Деректер: TempoLife (tempolife.app), CC-BY-4.0, негізі USDA','https://tempolife.app']];
+/* ---------- Беттер ---------- */
+let V='today',W=C.docs.draft||null,open=false,sel='push';
+const ico={food:'<path d="M4 11h16a8 8 0 0 1-5 7.4V20H9v-1.6A8 8 0 0 1 4 11zM9 3c-1 1.500 1 2.500 0 4M14 3c-1 1.500 1 2.500 0 4"/>',today:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',prog:'<path d="M4 20V12M10 20V5M16 20v-6M21 20H3"/>',lib:'<circle cx="12" cy="4.5" r="2"/><path d="M4 9h16M12 9v6M12 15l-4 6M12 15l4 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/>'};
+const nav=()=>`<nav><div>${[['today','Бүгін'],['prog','Нәтиже'],['food','Тамақ'],['lib','Жаттығу'],['set','Баптау']].map(([k,n])=>`<button data-go="${k}" ${V===k?'aria-current="page"':''}><svg viewBox="0 0 24 24">${ico[k]}</svg>${n}</button>`).join('')}</div></nav>`;
+const item=(id,sub,attr)=>`<button class="item" ${attr}><span class="th">${fig(E[id].m,E[id].bag,1)}</span><span><b>${E[id].n}</b><small>${sub}</small></span></button>`;
+const pages={
+today(){const c=cfg(),L=logs(),now=new Date(),t=nextType(),n=nSets(),m0=mon(now),td=L.some(l=>dk(new Date(l.t))===dk()),plan=c.days.includes(wd(now));
+ let nx='';if(td||!plan)for(let i=1;i<8;i++){const d=(wd(now)+i)%7;if(c.days.includes(d)){nx=i===1?'ертең':DF[d];break}}
+ const head=W?'Жаттығу аяқталмай тұр':td?'Бүгінгі жаттығу бітті':plan?`Бүгін ${t} жаттығуы`:'Бүгін демалыс';
+ const sub=W?`${W.type} жаттығуын тоқтаған жерден жалғастырыңыз.`:nx?`Келесі жаттығу: ${nx}, ${t} бағдарламасы.`:`Бүкіл денеге 5 жаттығу, ${n} тәсілден, шамамен ${n===2?30:n===3?40:50} минут.`;
+ return`<main><div class="field"><h1>${head}</h1><p style="margin-top:6px">${sub}</p>${fig(E[lv(D[t][0])].m,E[lv(D[t][0])].bag)}
+ <button class="big" data-do="${W?'resume':'start'}">${W?'Жалғастыру':td||!plan?`${t} жаттығуын бәрібір бастау`:'Бастау'}</button>
+ <div class="week">${DN.map((d,i)=>{const x=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+i),l=L.find(q=>dk(new Date(q.t))===dk(x));return`<div>${d}<i class="${l?'d':i===wd(now)?'n':c.days.includes(i)?'p':''}" ${l?`aria-label="${l.type} жаттығуы орындалды"`:''}>${l?l.type:x.getDate()}</i></div>`}).join('')}</div></div>
+ ${c.me||['age','cm','kg0'].some(k=>c[k]!==DEF[k])?'':`<div class="note"><h3>Өзіңіз туралы жазыңыз</h3><p style="margin-bottom:12px">Рацион жасыңызға, бойыңызға және салмағыңызға қарай есептеледі.</p><button class="alt" style="background:var(--ink);color:var(--bg)" data-do="me">Толтыру</button></div>`}
+ ${c.ok?'':`<div class="note" id="health"><h3>Алғаш бастар алдында</h3><p style="margin-bottom:8px">Мыналардың бірі болса, алдымен дәрігермен кеңесіңіз:</p><ul><li>жүрек ауруы немесе жоғары қан қысымы;</li><li>күш түскенде кеуденің ауыруы, бас айналу, естен тану;</li><li>арқа, тізе немесе иық жарақаты, жақында жасалған ота;</li><li>көптен бері мүлде жаттықпаған болсаңыз.</li></ul><button class="alt" style="background:var(--ink);color:var(--bg)" data-do="ok">Түсінікті</button></div>`}
+ ${ALONE&&L.length>2&&Date.now()-(C.bk||0)>14*864e5?'<div class="note"><h3>Нәтижеңіздің көшірмесін сақтаңыз</h3><p style="margin-bottom:12px">Екі апта сайын «Файлдар» қолданбасына сақтап қойсаңыз, жазба жоғалмайды.</p><button class="alt" style="background:var(--ink);color:var(--bg)" data-do="backup">Көшірмені сақтау</button></div>':''}
+ <div class="sec"><h2>${t} жаттығуының жоспары</h2>${D[t].map(s=>{const id=lv(s),e=E[id];return item(id,`${nSets(s)} × ${aim(id)} ${unit(e)}${e.side?', әр жаққа':''}${e.w?`, ${num(c.kg[id]??E[id].k0??5)} кг`:''}`,`data-swap="${s}"`)}).join('')}
+ <p class="mute" style="padding:14px 0">Алдында 3 минут қыздыру, соңында 2 минут созылу бар. Жаттығуды басып, жеңілін не қиынын таңдай аласыз.</p><button class="alt" data-do="sci">Бағдарламаның ғылыми негізі</button></div></main>${nav()}`},
+prog(){const L=logs(),now=new Date(),m0=mon(now),wk=[...Array(8)].map((_,i)=>{const a=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()-7*(7-i)),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+7);return{a,n:L.filter(l=>l.t>=+a&&l.t<+b).length}}),mx=Math.max(3,...wk.map(w=>w.n)),bw=weights();
+ const tot=L.reduce((s,l)=>s+l.ex.reduce((q,e)=>q+e.r.length,0),0);
+ return`<main><div class="field"><h1>Нәтиже</h1><div class="stats"><div><div class="num">${L.length}</div><span>жаттығу</span></div><div><div class="num">${wk[7].n}/${cfg().days.length}</div><span>осы аптада</span></div><div><div class="num">${tot}</div><span>тәсіл барлығы</span></div></div></div>
+ <div class="sec"><h2>Соңғы 8 апта</h2><div class="bars">${wk.map(w=>`<div class="${w.n?'':'z'}"><b>${w.n||''}</b><i style="height:${w.n/mx*78}%"></i>${w.a.getDate()}.${String(w.a.getMonth()+1).padStart(2,'0')}</div>`).join('')}</div>${L.length?'':'<p class="mute" style="margin-top:10px">Алғашқы жаттығудан кейін бағандар осында өседі.</p>'}</div>
+ <div class="sec"><h2>Күштің өсуі</h2><label class="mute" for="sel">Бұлшықет тобы</label><select id="sel">${Object.entries(S).map(([k,s])=>`<option value="${k}" ${k===sel?'selected':''}>${s.n}</option>`).join('')}</select><div id="pw" style="margin-top:14px">${power()}</div></div>
+ <div class="sec"><h2>Дене салмағы</h2><form id="bwf" class="row"><input id="bw" inputmode="decimal" autocomplete="off" aria-label="Бүгінгі салмақ, кг" placeholder="Бүгінгі салмақ, кг"><button class="alt" style="min-height:50px;background:var(--ink);color:var(--bg)">Жазу</button></form><div style="margin-top:16px">${line([{x:'Басында',y:cfg().kg0},...bw.slice(-11).map(b=>({x:b.d.slice(8)+'.'+b.d.slice(5,7),y:b.kg}))],'кг')}</div></div>
+ <div class="sec"><h2>Тамақ күнделігі</h2>${(()=>{const T=[...Array(7)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i);return{d,a:ate(dk(d))}}),g=Math.round(curW()*1.6),mx=Math.max(g,...T.map(x=>x.a?.p||0));
+  const D=Object.keys(C.docs).filter(k=>k.startsWith('n-')).map(k=>k.slice(2)).filter(ate).sort().reverse();
+  return D.length?`<p class="mute">Соңғы 7 күнде желінген ақуыз, г. Күніне кемі ${g} г керек.</p><div class="bars" style="grid-template-columns:repeat(7,1fr)">${T.map(x=>`<div class="${x.a?'':'z'}"><b>${x.a?x.a.p:''}</b><i style="height:${(x.a?.p||0)/mx*78}%"></i>${DN[wd(x.d)]}</div>`).join('')}</div>${D.map(k=>{const a=ate(k);return`<div class="item"><span><b>${fd(k+'T12:00')}: ${a.k} ккал, ақуыз ${a.p} г</b><small>${a.L.map(x=>esc(x[0])).join('<br>')}</small></span></div>`}).join('')}`:'<p class="mute">«Тамақ» бөлімінде «Жедім» деп белгілесеңіз, әр күннің жазбасы осында жиналады.</p>'})()}</div>
+ <div class="sec"><h2>Жаттығу тарихы</h2>${L.length?L.slice().reverse().map(l=>`<div class="item"><span class="num" style="font-size:34px;width:34px;text-align:center">${esc(l.type)}</span><span><b>${fd(l.t)}</b><small>${l.ex.map(e=>`${E[e.id]?.n||''}: ${e.r.join(', ')}${e.kg?` × ${num(e.kg)} кг`:''}`).map(esc).join('<br>')}</small></span><button class="link" data-del="${esc(l.id)}">Өшіру</button></div>`).join(''):'<p class="mute">Әзірге жазба жоқ.</p>'}<p class="mute" id="sync" style="padding:16px 0">${syncT()}</p></div></main>${nav()}`},
+food(){const c=cfg(),t=kcalT(),M=dayM(fday),all=M.flat(),S6=sum(all),isT=fday===wd(new Date()),eat=isT?(C.docs['n-'+dk()]?.m||[]):[],pe=isT?ate(dk())?.p||0:0,R=Math.round,w=curW(),chip=(a,v,on,n)=>`<button data-${a}="${v}" aria-pressed="${on}">${n}</button>`;
+ const mac=[['Ақуыз',S6[1],4],['Май',S6[2],9],['Көмірсу',S6[3],4]],mt=mac.reduce((a,m)=>a+m[1]*m[2],0),shop=shopL(),got=C.docs.shop?.k||[];
+ return`<main><div class="field"><h1>Тамақ рационы</h1><div class="stats"><div><div class="num">${t}</div><span>ккал күніне</span></div><div><div class="num">${R(S6[1])} г</div><span>ақуыз мәзірде, кемі ${R(w*1.6)} г керек</span></div><div><div class="num">${isT?R(pe)+' г':R(S6[4])+' г'}</div><span>${isT?'ақуыз бүгін желінді':'талшық, кемі 25 г керек'}</span></div></div>
+ ${isT?`<div class="bar" style="margin-top:14px"><i style="width:${Math.min(100,pe/S6[1]*100)}%"></i></div>`:''}</div>
+ <div class="sec"><div class="chips dd">${DN.map((d,i)=>chip('fday',i,i===fday,d)).join('')}</div>
+ ${M.map((m,i)=>{const q=sum(m);return`<div class="set"><div class="row sp"><span class="mute">${MT[i]}</span><span class="mute">${R(q[0])} ккал, ақуыз ${R(q[1])} г</span></div><h3>${FD[src(fday,i)][i][0]}</h3><p>${m.map(x=>`${K[x.k][0]} <b>${amt(x)}</b>`).join(', ')}</p><div class="chips">${isT?`<button data-eat="${i}" aria-pressed="${eat.includes(i)}">${eat.includes(i)?'Желінді':'Жедім'}</button>`:''}<button data-sw="${i}">Басқасына ауыстыру</button></div></div>`}).join('')}</div>
+ <div class="sec"><h2>Күндік құрамы</h2>${mac.map(([n,g,k])=>`<div style="margin-bottom:12px"><div class="row sp"><b>${n}</b><span>${R(g)} г, ${R(g*k/mt*100)}%</span></div><div class="bar" style="background:var(--line);height:10px"><i style="width:${g*k/mt*100}%;background:var(--red)"></i></div></div>`).join('')}<p class="mute">Талшық ${R(S6[4])} г, көкөніс пен жеміс ${all.filter(x=>VEG.test(x.k)).reduce((a,x)=>a+x.g,0)} г, қаныққан май калорияның ${R(S6[5]*9/S6[0]*100)}%-ы.</p></div>
+ <div class="sec"><h2>Калорияны баптау</h2><div class="set" style="padding-top:0"><h3>Мақсат</h3><div class="chips">${GOAL.map(([v,n])=>chip('goal',v,c.goal===v,n)).join('')}</div></div><div class="set"><h3>Күнделікті қозғалыс</h3><div class="chips">${PAL.map(([v,n])=>chip('pal',v,c.pal===v,n)).join('')}</div></div>
+ <div class="set"><h3>Қолмен түзету</h3><p class="mute">${c.goal>0?`Аптасына ${num2(w*.0025)}–${num2(w*.005)} кг қосу жеткілікті. Аптасына 2–3 рет таңертең өлшеніп, 2 аптада бір қараңыз: салмақ өспесе, 100 ккал қосыңыз, бұдан тез өссе, 100 ккал азайтыңыз.`:'Формула орташа есеп береді. 2 аптадан кейін таразыға қараңыз: салмақ күткеннен тез түссе, 100 ккал қосыңыз, өсіп кетсе, азайтыңыз.'}</p><div class="step"><button data-adj="-50" aria-label="Калорияны азайту">−</button><span><span class="num">${t}</span><small>ккал${c.adj?`, түзету ${c.adj>0?'+':'−'}${Math.abs(c.adj)}`:''}</small></span><button data-adj="50" aria-label="Калорияны көбейту">+</button></div></div></div>
+ <div class="sec"><h2>Апталық сатып алу тізімі</h2><p class="mute">Ет пен балық шикі күйінде есептелген. Алған нәрсеңізді белгілеңіз.</p>${shop.map(([k,g])=>`<button class="item" data-got="${k}" role="checkbox" aria-checked="${got.includes(k)}"><span class="tick">${got.includes(k)?'✓':''}</span><span>${K[k][0].replace(/, (піскен|құрғақ)/,'')}</span><b>${g}</b></button>`).join('')}${got.length?'<button class="link" data-do="unshop">Белгілерді тазалау</button>':''}</div>
+ <div class="note"><h3>Ескеріңіз</h3><ul><li>Бүйрек ауруы, қант диабеті не подагра болса, бұл мәзірді дәрігермен келіспей бастамаңыз.</li><li>Аллергия беретін өнім болса, сол тамақты ауыстырыңыз.</li><li>Тұзды барлығы күніне 5 граммнан, яғни бір шай қасықтан асырмаңыз. Шайды қантсыз ішіңіз.</li></ul><button class="alt" style="background:var(--ink);color:var(--bg)" data-do="sci">Ғылыми негізі</button></div></main>${nav()}`},
+lib(){return`<main><div class="field"><h1>Жаттығулар</h1><p style="margin-top:6px">Әр топта жеңілден қиынға қарай тізілген. Белгіленгені жоспарыңызда тұр.</p></div>${Object.entries(S).map(([k,s])=>`<div class="sec"><h2>${s.n}</h2>${s.l.map(id=>item(id,(lv(k)===id?'<b class="link">Жоспарда</b>':'')+E[id].ru+(E[id].e?`, ${EQ[E[id].e].toLowerCase()} керек`:''),`data-info="${id}" data-s="${k}"`)).join('')}</div>`).join('')}</main>${nav()}`},
+set(){const c=cfg(),chip=(a,v,on,n)=>`<button data-${a}="${v}" aria-pressed="${on}">${n}</button>`;
+ return`<main><div class="field"><h1>Баптау</h1></div><div class="sec">
+ <div class="set"><h3>Үйдегі құралдар</h3><p class="mute">Рюкзак пен орындық онсыз да есепке алынған. Құрал қоссаңыз, жоспар соған ауысады.</p><div class="chips">${Object.entries(EQ).map(([k,n])=>chip('eq',k,c.eq.includes(k),n)).join('')}</div></div>
+ <div class="set"><h3>Жаттығу күндері</h3><p class="mute">Аптасына 2–3 күн, арасында кемі бір күн демалыс болғаны дұрыс.</p><div class="chips dd">${DN.map((d,i)=>chip('day',i,c.days.includes(i),d)).join('')}</div></div>
+ <div class="set"><h3>Тәсіл саны</h3><p class="mute">Автоматты: алғашқы 6 жаттығуда 2, содан кейін 3, ал 19-жаттығудан бастап кеуде, иық пен арқаға 4.</p><div class="chips">${[[0,'Автоматты'],[2,2],[3,3],[4,4]].map(([v,n])=>chip('sets',v,c.sets===v,n)).join('')}</div></div>
+ <div class="set"><h3>Тәсіл арасындағы демалыс</h3><p class="mute">Зерттеуге сай ең қолайлысы 90 секунд.</p><div class="chips">${[60,90,120].map(v=>chip('rest',v,c.rest===v,v+' сек')).join('')}</div></div>
+ <div class="set"><h3>Дыбыс</h3><div class="chips">${chip('snd',1,c.sound,'Қосулы')}${chip('snd',0,!c.sound,'Өшірулі')}</div></div>
+ <div class="set"><h3>Мен туралы</h3><p>${c.age} жас, ${c.cm} см, бастапқы салмақ ${num(c.kg0)} кг.</p><button class="alt" data-do="me">Өзгерту</button></div>
+ <div class="set"><h3>Бағдарлама қалай өседі</h3><ol><li>Тәсіл соңында тағы 2 рет жасай алатындай күш қалсын.</li><li>Барлық тәсілде ауқымның жоғарғы санына жетсеңіз, қосымша қиынырағын не салмақ қосуды ұсынады.</li><li>Ең төменгі санға жетпесеңіз, жеңілірегін ұсынады.</li></ol><button class="alt" style="margin-top:12px" data-do="sci">Ғылыми негізі</button></div>
+ <div class="set"><h3>Қашан тоқтау керек</h3><p>Кеуде ауырса, бас айналса, қатты ентіксеңіз немесе буын өткір ауырса, бірден тоқтаңыз. Кеуденің ауыруы басылмаса, 103 нөміріне қоңырау шалыңыз.</p></div>
+ ${ALONE?`<div class="set"><h3>Сақтық көшірме</h3><p class="mute">Жазбалар тек осы телефонда тұр. Safari деректерін тазаласаңыз не телефон ауыстырсаңыз, көшірме файлдан қайтарасыз. ${C.bk?`Соңғы көшірме: ${fd(C.bk)}.`:'Әзірге көшірме жасалған жоқ.'}</p><div class="chips"><button data-do="backup">Көшірмені сақтау</button><button data-do="pickfile">Көшірмеден қайтару</button></div><input type="file" id="bkf" accept=".json,application/json" hidden aria-label="Көшірме файлы"></div>`:''}
+ <p class="mute" id="sync" style="padding:16px 0">${syncT()}</p></div></main>${nav()}`}};
+const power=()=>{const done=i=>logs().some(l=>l.ex.some(x=>x.id===i)),cur=lv(sel),id=done(cur)?cur:logs().flatMap(l=>l.ex).filter(x=>x.slot===sel&&E[x.id]).at(-1)?.id||cur,e=E[id],pts=logs().filter(l=>l.ex.some(x=>x.id===id&&x.r.length)).slice(-10).map(l=>{const x=l.ex.find(q=>q.id===id);return{x:fd(l.t).slice(0,6),y:Math.max(...x.r),k:x.kg}});
+ return`<p style="margin-bottom:8px"><b>${e.n}</b>, ең жақсы тәсіл</p>`+(pts.length?line(pts.map((p,i)=>({...p,x:i+1})),unit(e))+(e.w?`<p class="mute">Соңғы салмақ: ${num(pts.at(-1).k||0)} кг</p>`:''):'<p class="mute">Осы жаттығуды бір рет орындағаннан кейін сызба шығады.</p>')};
+const line=(p,u)=>{const w=Math.min(innerWidth,620)-40,h=150,lo=Math.min(...p.map(q=>q.y)),hi=Math.max(...p.map(q=>q.y)),r=Math.max(hi-lo,u==='кг'?2:4),X=i=>p.length<2?30:30+i*(w-70)/(p.length-1),Y=v=>108-(v-lo)/r*74;
+ const show=i=>i===0||i===p.length-1;
+ return`<svg class="lc" viewBox="0 0 ${w} ${h}" role="img" aria-label="${p.map(q=>num(q.y)).join(', ')} ${u}"><path d="M0 124H${w}" stroke="var(--line)" stroke-width="2"/><polyline points="${p.map((q,i)=>X(i)+','+Y(q.y)).join(' ')}" fill="none" stroke="var(--red)" stroke-width="4" stroke-linejoin="round"/>${p.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q.y)}" r="5" fill="var(--red)"/>${show(i)?`<text class="v" x="${X(i)}" y="${Y(q.y)-13}" text-anchor="middle">${num(q.y)} ${u}</text><text x="${X(i)}" y="144" text-anchor="middle">${esc(q.x)}</text>`:''}`).join('')}</svg>`};
+
+/* ---------- Жаттығу барысы ---------- */
+/* W: {type,t,ph:'w'|'x'|'c'|'f', i, until, left, ex:[{slot,id,kg,r,n,v}], rest, tot, hold} */
+const now=()=>Date.now();
+const keepW=()=>put('draft',W);
+const DUR=()=>W.ph==='w'?40:30,LIST=()=>W.ph==='w'?WU:CD;
+const mk=(slot,id)=>{const c=cfg();return{slot,id,kg:E[id].w?(c.kg[id]??E[id].k0??5):0,r:[],n:nSets(slot),v:aim(id)}};
+const begin=()=>{const type=nextType();W={type,t:now(),ph:'w',i:0,until:now()+40000,left:0,ex:D[type].map(s=>mk(s,lv(s))),rest:0};open=true;keepW();render()};
+const go=(ph,i=0)=>{W.ph=ph;W.i=i;W.rest=0;W.hold=0;W.left=0;W.until=ph==='w'||ph==='c'?now()+DUR()*1000:0;if(ph==='f')W.end=W.end||now();keepW();render()};
+const nextMove=()=>W.i+1<LIST().length?go(W.ph,W.i+1):go(W.ph==='w'?'x':'f');
+const nextEx=()=>{W.rest=0;if(W.i+1<W.ex.length)go('x',W.i+1);else go('c')};
+const logSet=v=>{const x=W.ex[W.i];x.r.push(v);W.hold=0;const c=cfg();
+ if(E[x.id].w&&c.kg[x.id]!==x.kg)save({kg:{...c.kg,[x.id]:x.kg}});
+ if(x.r.length<x.n||W.i+1<W.ex.length){W.tot=c.rest;W.rest=now()+c.rest*1000;keepW();render()}else nextEx()};
+const endRest=()=>{W.rest=0;const x=W.ex[W.i];if(x.r.length>=x.n)nextEx();else{keepW();render()}};
+const holdAt=()=>{const x=W.ex[W.i],T=x.v,s=(now()-W.hold)/1000;let q=s;
+ if(q<5)return{l:'Қалыпқа тұрыңыз',n:5-q,d:0};q-=5;if(q<T)return{l:E[x.id].side?'Бірінші жақ':'Ұстап тұрыңыз',n:T-q,d:q};if(!E[x.id].side)return{done:1};
+ q-=T;if(q<5)return{l:'Екінші жаққа ауысыңыз',n:5-q,d:0};q-=5;if(q<T)return{l:'Екінші жақ',n:T-q,d:q};return{done:1}};
+const tips=()=>W.ex.filter(x=>x.r.length>=x.n).map(x=>{const e=E[x.id],c=cfg(),l=S[x.slot].l.filter(i=>has(i,c)),k=l.indexOf(x.id);
+ if(e.e==='band'){if(W.feel!==3&&x.r.every(v=>v>=e.r[1]))return{x,t:'Қалыңырақ резеңке алу немесе оны қысқарақ ұстау'};if(x.r.every(v=>v<e.r[0]))return{x,t:'Жұқарақ резеңке алу немесе оны ұзынырақ ұстау'};return}
+ if(W.feel!==3&&x.r.every(v=>v>=e.r[1])){if(e.w)return{x,t:`Салмақты ${num(x.kg)} кг-нан ${num(x.kg+1)} кг-ға көтеру`,kg:x.kg+1};if(l[k+1]&&!E[l[k+1]].e===!e.e)return{x,t:`Қиынырағына өту: ${E[l[k+1]].n}`,to:l[k+1]}}
+ if(x.r.every(v=>v<e.r[0])){if(e.w&&x.kg>1)return{x,t:`Салмақты ${num(x.kg-1)} кг-ға түсіру`,kg:x.kg-1};if(l[k-1])return{x,t:`Жеңілірегіне өту: ${E[l[k-1]].n}`,to:l[k-1]}}}).filter(Boolean);
+const play=()=>{
+ const top=(p,t)=>`<div class="row sp"><button data-do="quit" style="font-weight:600">Тоқтату</button><span>${t}</span></div><div class="bar" style="margin:2px 0 12px"><i style="width:${p}%"></i></div>`;
+ if(W.ph==='f'){const n=W.ex.reduce((s,x)=>s+x.r.length,0),T=tips();
+  return`<div class="play"><div class="field" style="flex:none;padding-top:calc(26px + var(--t))"><h1>${n?'Жарайсыз, жаттығу бітті!':'Бірде-бір тәсіл жазылмады'}</h1><div class="stats"><div><div class="num">${Math.max(1,Math.round((W.end-W.t)/60000))}</div><span>минут</span></div><div><div class="num">${n}</div><span>тәсіл</span></div><div><div class="num">${W.ex.filter(x=>x.r.length).length}</div><span>жаттығу</span></div></div></div>
+  <div class="panel" style="flex:1">${n?`<h3 style="margin-bottom:10px">Қалай болды?</h3><div class="chips">${[[1,'Оңай'],[2,'Қалыпты'],[3,'Ауыр']].map(([v,t])=>`<button data-feel="${v}" aria-pressed="${W.feel===v}">${t}</button>`).join('')}</div>
+  <h3 style="margin:22px 0 4px">Келесі жолға ұсыныс</h3>${T.length?T.map(t=>`<div class="item"><span class="th">${fig(E[t.x.id].m,E[t.x.id].bag,1)}</span><span><b>${E[t.x.id].n}</b><small>${t.t}</small></span><button class="link" data-tip="${t.x.slot}" aria-pressed="${!(W.no||[]).includes(t.x.slot)}">${(W.no||[]).includes(t.x.slot)?'Қосу':'Керек емес'}</button></div>`).join(''):'<p class="mute">Осы деңгейде қалып, әр тәсілге 1–2 рет қосуға тырысыңыз.</p>'}`:''}
+  <button class="big" style="margin-top:22px" data-do="${n?'finish':'drop'}">${n?'Сақтау':'Жабу'}</button></div></div>`}
+ if(W.ph!=='x'){const[m,n,h]=LIST()[W.i];return`<div class="play"><div class="field">${top((W.i+1)/LIST().length*100,`${W.ph==='w'?'Қыздыру':'Созылу'}, ${W.i+1}/${LIST().length}`)}<h1>${n}</h1><p style="margin-top:4px">${h}</p><div class="pic">${fig(m)}</div><div class="num clock" id="ck" style="font-size:92px">0</div></div>
+  <div class="panel"><div class="row"><button class="alt" style="min-height:58px;flex:1" data-do="pause">${W.left?'Жалғастыру':'Кідірту'}</button><button class="big" style="flex:1.4" data-do="nextm">Келесі</button></div><button class="link" style="width:100%;margin-top:6px" data-do="skipm">${W.ph==='w'?'Қыздыруды өткізіп жіберу':'Созылуды өткізіп жіберу'}</button></div></div>`}
+ const x=W.ex[W.i],e=E[x.id],done=W.ex.reduce((s,q)=>s+Math.min(1,q.r.length/q.n),0)/W.ex.length*100,tp=top(done,`${W.i+1}/${W.ex.length} жаттығу`);
+ if(W.rest){const last=x.r.length>=x.n,nx=last?W.ex[W.i+1]:x,ne=E[nx.id];return`<div class="play"><div class="field rest">${tp}<h1>Демалыс</h1><div class="pic"><div class="num clock" id="ck">0</div></div><p class="row" style="gap:14px"><span style="width:104px;flex:none">${fig(ne.m,ne.bag,1).replace('<svg','<svg style="--red:var(--blue)"')}</span><span>Келесі: <b>${ne.n}</b><br>${last?1:x.r.length+1}-тәсіл, ${nx.v} ${unit(ne)}</span></p></div>
+  <div class="panel"><div class="row"><button class="alt" style="min-height:58px;flex:1" data-do="more">+30 сек</button><button class="big" style="flex:1.4" data-do="skiprest">Дайынмын</button></div><button class="link" style="width:100%;margin-top:6px" data-do="undo">Соңғы тәсілді түзету (${x.r.at(-1)} ${unit(e)})</button></div></div>`}
+ if(W.hold)return`<div class="play"><div class="field">${tp}<h1 id="hl">Қалыпқа тұрыңыз</h1><div class="pic">${fig(e.m,e.bag)}</div><div class="num clock" id="ck">0</div></div><div class="panel"><button class="big" data-do="stophold">Тоқтату</button></div></div>`;
+ return`<div class="play"><div class="field">${tp}<h1>${e.n}</h1><p style="margin-top:4px">${rng(e)}</p><div class="pic">${fig(e.m,e.bag)}</div><div class="row"><button class="alt on-f" style="flex:1" data-info="${x.id}">Қалай жасалады</button><button class="alt on-f" style="flex:1" data-swap="${x.slot}">Ауыстыру</button></div></div>
+ <div class="panel"><div class="sets">${[...Array(x.n)].map((_,i)=>`<button ${i<x.r.length?`class="ok" data-fix="${i}"`:i===x.r.length?'class="cur" disabled':'disabled'}><small>${i+1}-тәсіл</small>${x.r[i]??'–'}</button>`).join('')}</div>
+ <div class="steps ${e.w?'':'one'}"><div class="step"><button data-v="${e.u?-5:-1}" aria-label="Азайту">−</button><span><span class="num" id="vv">${x.v}</span><small>${unit(e)}${e.side?', әр жаққа':''}</small></span><button data-v="${e.u?5:1}" aria-label="Көбейту">+</button></div>
+ ${e.w?`<div class="step"><button data-k="-1" aria-label="Салмақты азайту">−</button><span><span class="num" id="kk">${num(x.kg)}</span><small>${e.e==='db'?'кг, бір гантель':'кг'}</small></span><button data-k="1" aria-label="Салмақты көбейту">+</button></div>`:''}</div>
+ <button class="big" data-do="${e.u?'hold':'log'}">${e.u?'Таймерді қосу':'Тәсіл бітті'}</button><button class="link" style="width:100%;margin-top:6px" data-do="skipex">${W.i+1<W.ex.length?'Келесі жаттығуға өту':'Созылуға өту'}</button></div></div>`};
+let lastB='';
+const tick=()=>{if(!W||!open)return;const c=$('ck');let s=null,end=null;
+ if(W.ph==='w'||W.ph==='c'){s=W.left||(W.until-now())/1000;end=W.left?null:nextMove}
+ else if(W.ph==='x'&&W.rest){s=(W.rest-now())/1000;end=endRest}
+ else if(W.ph==='x'&&W.hold){const h=holdAt();if(h.done){beep(1200,.4);return logSet(W.ex[W.i].v)}s=h.n;if($('hl').textContent!==h.l){$('hl').textContent=h.l;beep(1000,.25)}}
+ if(s===null)return;
+ if(s<=0&&end){beep(1200,.4);return end()}
+ const t=Math.ceil(s);if(c)c.textContent=t>=60?mmss(s):t;
+ if(t<=3&&!W.left&&lastB!==W.i+W.ph+t){lastB=W.i+W.ph+t;beep(660,.1)}};
+setInterval(tick,200);
+
+/* ---------- Терезелер ---------- */
+const show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+const info=(id,slot)=>{const e=E[id],c=cfg(),cur=slot&&lv(slot)===id;show(`<div class="field">${fig(e.m,e.bag)}</div><div class="in"><h2>${e.n}</h2><p class="mute">${e.ru}. ${rng(e)}</p><ol>${e.c.map(t=>`<li>${t}</li>`).join('')}</ol>${e.bag?'<p class="mute">Рюкзакқа кітап не су құтысын салыңыз: 1 литр су шамамен 1 кг. Бастамас бұрын бау мен сыдырмасын тексеріңіз.</p>':''}${slot&&!cur?has(id,c)?`<button class="big" data-pick="${id}" data-s="${slot}">Жоспарға қою</button>`:`<p>Бұған ${EQ[e.e].toLowerCase()} керек. Оны «Баптау» бөлімінде қосыңыз.</p>`:''}<button class="alt" style="width:100%" data-do="close">Жабу</button></div>`)};
+const swap=slot=>{const c=cfg(),cur=W&&open?W.ex[W.i].id:lv(slot);show(`<div class="in"><h2>${S[slot].n}: жаттығуды таңдау</h2><p class="mute">Жеңілден қиынға қарай. Буын ауырса, жеңілірегін таңдаңыз.</p><div>${S[slot].l.filter(i=>has(i,c)).map(id=>item(id,(id===cur?'<b class="link">Қазір таңдалған</b>':'')+rng(E[id]),`data-pick="${id}" data-s="${slot}"`)).join('')}</div>${W&&open?'':`<button class="alt" style="width:100%" data-info="${cur}">${E[cur].n}: қалай жасалады</button>`}<button class="alt" style="width:100%" data-do="close">Жабу</button></div>`)};
+const pick=(id,slot)=>{const c=cfg();save({lv:{...c.lv,[slot]:id}});if(W){const i=W.ex.findIndex(x=>x.slot===slot);if(i>=0&&W.ex[i].id!==id){const old=W.ex[i],nw=mk(slot,id);if(old.r.length&&open){nw.n=Math.max(1,old.n-old.r.length);W.ex.splice(i,1,{...old,n:old.r.length},nw);W.i=i+1}else W.ex[i]=nw;keepW()}}dlg.close();render()};
+const act={
+ start(){if(!cfg().ok){toast('Алдымен төмендегі денсаулық туралы ескертуді оқып, «Түсінікті» деңіз.');$('health').scrollIntoView({block:'center'});return}begin()},
+ resume(){open=true;if((W.ph==='w'||W.ph==='c')&&!W.left)W.until=now()+DUR()*1000;W.hold=0;render()},ok(){save({ok:true});render()},close(){dlg.close()},
+ sci(){show(`<div class="in"><h2>Ғылыми негізі</h2><p>Жоспар жеке бір зерттеуге емес, көп зерттеуді біріктірген шолуларға сүйенеді. Олар орташа нәтижені көрсетеді, сіздің нәтижеңіз өзгеше болуы мүмкін.</p>${SCI.map(([t,x,n,u])=>`<div class="set"><h3>${t}</h3><p>${x}</p><a class="link" href="${u}" target="_blank" rel="noopener">${n}</a></div>`).join('')}<button class="big" data-do="close">Жабу</button></div>`)},
+ async backup(){const n='zhattygu-'+dk()+'.json',f=new File([JSON.stringify({app:'zhattygu',v:1,at:Date.now(),docs:C.docs})],n,{type:'application/json'});
+  try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}C.bk=Date.now();keep();render();toast('Көшірме дайын')}catch(e){if(e.name!=='AbortError')toast('Көшірме жасалмады, қайта басып көріңіз')}},
+ pickfile(){$('bkf').click()},
+ unshop(){put('shop',null);render()},
+ pause(){if(W.left){W.until=now()+W.left*1000;W.left=0}else W.left=Math.max(1,(W.until-now())/1000);keepW();render()},
+ nextm:nextMove,skipm(){go(W.ph==='w'?'x':'f')},more(){W.rest+=30000;keepW();tick()},skiprest:endRest,
+ undo(){const x=W.ex[W.i];x.v=x.r.pop();W.rest=0;keepW();render()},
+ log(){logSet(W.ex[W.i].v)},hold(){W.hold=now();render()},stophold(){const h=holdAt(),d=Math.floor(h.d||0);if(d<3){W.hold=0;render()}else logSet(d)},
+ skipex:nextEx,
+ quit(){show('<div class="in"><h2>Жаттығуды тоқтату керек пе?</h2><button class="big" data-do="close">Жалғастыру</button><button class="alt" style="width:100%" data-do="later">Кейінге қалдыру</button><button class="alt" style="width:100%" data-do="early">Осы жерден аяқтау</button><button class="link" style="width:100%" data-do="drop">Жазбай өшіру</button></div>')},
+ later(){if((W.ph==='w'||W.ph==='c')&&!W.left)W.left=Math.max(1,(W.until-now())/1000);W.rest=0;W.hold=0;if(W.ph==='x'&&W.ex[W.i].r.length>=W.ex[W.i].n&&W.i+1<W.ex.length)W.i++;keepW();open=false;dlg.close();render()},
+ early(){dlg.close();go('f')},drop(){const old=W;W=null;open=false;put('draft',null);if(dlg.open)dlg.close();render();toast('Жаттығу өшірілді','Қайтару',()=>{W=old;keepW();render()})},
+ finish(){const c=cfg(),L={...c.lv},K={...c.kg};tips().forEach(t=>{if((W.no||[]).includes(t.x.slot))return;if(t.to)L[t.x.slot]=t.to;else if(t.kg)K[t.x.id]=t.kg});
+  save({lv:L,kg:K});put('w-'+W.t,{t:W.t,end:W.end,type:W.type,feel:W.feel||0,ex:W.ex.filter(x=>x.r.length).map(x=>({slot:x.slot,id:x.id,kg:x.kg,r:x.r}))});put('draft',null);W=null;open=false;V='today';render();toast('Жаттығу сақталды')},
+ me(){const c=cfg();show(`<form class="in" id="mef"><h2>Мен туралы</h2><label>Жас<input id="mage" inputmode="numeric" value="${esc(c.age)}"></label><label style="display:block">Бой, см<input id="mcm" inputmode="numeric" value="${esc(c.cm)}"></label><label style="display:block">Бастапқы салмақ, кг<input id="mkg" inputmode="decimal" value="${esc(num(c.kg0))}"></label><button class="big">Сақтау</button><button type="button" class="alt" style="width:100%" data-do="close">Жабу</button></form>`)}
+};
+const render=()=>{const p=W&&open;app.innerHTML=p?play():pages[V]();awake(!!p);tick()};
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(ev.target===dlg)return dlg.close();if(!b)return;wake();const d=b.dataset,c=cfg();
+ if(d.do)return act[d.do]();
+ if(d.go){V=d.go;render();scrollTo(0,0)}
+ else if(d.pick)pick(d.pick,d.s);
+ else if(d.info)info(d.info,d.s);
+ else if(d.swap)swap(d.swap);
+ else if(d.v){const x=W.ex[W.i],s=E[x.id].u?5:1;x.v=Math.max(s,Math.min(300,x.v+ +d.v));$('vv').textContent=x.v;keepW()}
+ else if(d.k){const x=W.ex[W.i];x.kg=Math.max(1,Math.min(100,x.kg+ +d.k));$('kk').textContent=num(x.kg);keepW()}
+ else if(d.fix){const x=W.ex[W.i];x.v=x.r.splice(+d.fix,1)[0];keepW();render();toast('Санын түзетіп, қайта жазыңыз')}
+ else if(d.feel){W.feel=+d.feel;keepW();render()}
+ else if(d.tip){const n=W.no||[];W.no=n.includes(d.tip)?n.filter(x=>x!==d.tip):[...n,d.tip];keepW();render()}
+ else if(d.del){const old=C.docs[d.del];put(d.del,null);render();toast('Жазба өшірілді','Қайтару',()=>{put(d.del,old);render()})}
+ else if(d.eq){setEq(c.eq.includes(d.eq)?c.eq.filter(x=>x!==d.eq):[...c.eq,d.eq]);render()}
+ else if(d.day){const i=+d.day,x=c.days.includes(i)?c.days.filter(q=>q!==i):[...c.days,i].sort();if(!x.length)return toast('Кемі бір күн қалуы керек');save({days:x});render()}
+ else if(d.fday){fday=+d.fday;render()}
+ else if(d.eat){const id='n-'+dk(),m=C.docs[id]?.m||[],i=+d.eat;const on=!m.includes(i),q=sum(dayM(fday)[i]),old=C.docs[id]?.e||{},e={...old};if(on)e[i]=[FD[src(fday,i)][i][0],Math.round(q[0]),Math.round(q[1])];else delete e[i];put(id,{m:on?[...m,i]:m.filter(x=>x!==i),e});render()}
+ else if(d.sw){const k=fday+'-'+d.sw,old=c.sw,n=(src(fday,+d.sw)+1)%7;save({sw:{...old,[k]:n}});render();toast('Тамақ ауыстырылды','Қайтару',()=>{save({sw:old});render()})}
+ else if(d.goal){save({goal:+d.goal,goalSet:true});render()}else if(d.pal){save({pal:+d.pal});render()}
+ else if(d.adj){save({adj:Math.max(-500,Math.min(500,c.adj+ +d.adj))});render()}
+ else if(d.got){const k=C.docs.shop?.k||[];put('shop',{k:k.includes(d.got)?k.filter(x=>x!==d.got):[...k,d.got]});render()}
+ else if(d.sets){save({sets:+d.sets});render()}else if(d.rest){save({rest:+d.rest});render()}else if(d.snd){save({sound:d.snd==='1'});render();if(d.snd==='1')beep()}
+});
+const clean=d=>{const o={},N=v=>typeof v==='number'&&isFinite(v);if(!d||typeof d!=='object')return null;
+ for(const[k,v]of Object.entries(d)){if(!v||typeof v!=='object')continue;
+  if(/^w-\d+$/.test(k)){if(N(v.t)&&/^[AB]$/.test(v.type)&&Array.isArray(v.ex)&&v.ex.every(x=>E[x.id]&&S[x.slot]&&Array.isArray(x.r)&&x.r.every(N)))o[k]=v}
+  else if(/^b-\d{4}-\d\d-\d\d$/.test(k)){if(N(v.kg)&&v.d===k.slice(2))o[k]=v}
+  else if(/^n-\d{4}-\d\d-\d\d$/.test(k)){if(Array.isArray(v.m)&&v.m.every(i=>i>=0&&i<4))o[k]=v}
+  else if(k==='settings'){if(['age','cm','kg0','rest'].every(q=>N(v[q]))&&Array.isArray(v.eq)&&Array.isArray(v.days))o[k]=v}}
+ return Object.keys(o).length?o:null};
+document.addEventListener('change',async e=>{if(e.target.id==='bkf'){let d=null;try{const j=JSON.parse(await e.target.files[0].text());if(j.app==='zhattygu')d=clean(j.docs)}catch{}
+  if(!d)return toast('Бұл файл қосымшаның көшірмесі емес');const old=C.docs;C.docs={...old,...d};keep();render();return toast(`${Object.keys(d).length} жазба қайтарылды`,'Болдырмау',()=>{C.docs=old;keep();render()})}
+ if(e.target.id==='sel'){sel=e.target.value;$('pw').innerHTML=power()}});
+const rd=(i,a,b)=>{const v=parseFloat($(i).value.replace(',','.'));return v>=a&&v<=b?Math.round(v*10)/10:null};
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='bwf'){const v=rd('bw',30,250);if(!v)return toast('Салмақты санмен жазыңыз, мысалы 72,4');const id='b-'+dk(),old=C.docs[id];put(id,{d:dk(),kg:v});document.activeElement.blur();render();toast('Салмақ жазылды','Қайтару',()=>{put(id,old);render()})}
+ if(e.target.id==='mef'){const age=rd('mage',10,100),cm=rd('mcm',100,230),kg0=rd('mkg',30,250);if(!age||!cm||!kg0)return toast('Сандарды тексеріңіз');save({age,cm,kg0,me:true});dlg.close();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(W&&open)awake(true);tick();flush()}});
+addEventListener('online',flush);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({V,open,sel,fday,W,bw:$('bw')?.value||'',me:$('mage')?[$('mage').value,$('mcm').value,$('mkg').value]:null}));
+const boot=d=>{d=d||{};if(d.V&&pages[d.V])V=d.V;if(d.sel&&S[d.sel])sel=d.sel;if(d.fday>=0)fday=d.fday;if(d.W&&!W)W=d.W;open=!!(d.open&&W);render();if(d.bw&&$('bw'))$('bw').value=d.bw;if(d.me){act.me();['mage','mcm','mkg'].forEach((i,k)=>$(i).value=d.me[k])}requestAnimationFrame(loop);connect()};
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
