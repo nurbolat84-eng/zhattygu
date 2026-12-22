@@ -57,6 +57,10 @@ nav [aria-current]{color:var(--link)}
 .step button{font-size:28px;min-height:64px}.step .num{font-size:38px;font-variant-numeric:tabular-nums}.step small{display:block;font-size:13px;color:var(--mute);margin-top:-1px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:0 15px;border-radius:22px;border:2px solid var(--line);font-weight:600}
 .chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips .add{background:var(--red);color:#fff;border-color:var(--red)}
+.sumb{position:sticky;bottom:calc(66px + var(--b));margin:14px 0;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg)}.sumb b,.sumb span{display:block}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgb(0 0 0/.2)}.tabs button{border-radius:11px;font-weight:600}.tabs [aria-pressed=true]{background:#fff;color:#b81d17}
+.tall{min-height:86vh;display:flex;flex-direction:column}.tall #fr{flex:1}.in h2:focus{outline:0}.in>label{display:block}
 .chips.dd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.chips.dd button{padding:0}
 .tick{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);font-weight:800}[aria-checked=true] .tick{background:var(--red);color:#fff;border-color:var(--red)}[aria-checked=true]{color:var(--mute)}
 .set{padding:16px 0;border-bottom:1px solid var(--line)}.set h3{margin-bottom:8px}.set p{margin-bottom:10px}
@@ -343,7 +347,7 @@ const lastOf=id=>{for(const l of logs().reverse()){const e=l.ex.find(x=>x.id===i
 const unit=e=>(e.u?'сек':'рет');
 const aim=id=>{const e=E[id],l=lastOf(id);if(!l)return e.r[0];const m=Math.min(...l.r);return Math.max(e.r[0],Math.min(e.r[1],m+(e.u?5:1)))};
 const rng=e=>`${e.r[0]}–${e.r[1]} ${unit(e)}${e.side?', әр жаққа':''}`;
-const tst=$('toast');let toastT;const toast=(t,b,fn)=>{const x=tst;(dlg.open?dlg:document.body).append(x);x.textContent=t;if(b){const k=document.createElement('button');k.textContent=b;k.onclick=()=>{x.hidden=true;fn()};x.append(k)}x.classList.toggle('up',!!(W&&open));x.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>x.hidden=true,6000)};
+const tst=$('toast');let toastT;const toast=(t,b,fn)=>{const x=tst;(dlg.open?dlg:document.body).append(x);x.textContent=t;if(b){const k=document.createElement('button');k.textContent=b;k.onclick=()=>{x.hidden=true;fn()};x.append(k)}x.classList.toggle('up',!!(W&&open)||dlg.open);x.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>x.hidden=true,6000)};
 let ac;const wake=()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch{}};
 const beep=(f=880,d=.16)=>{if(!cfg().sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
 let lock;const awake=async on=>{try{if(on&&!lock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null}else if(!on&&lock){lock.release();lock=null}}catch{}};
@@ -352,15 +356,239 @@ const setEq=(eq,extra)=>{const c=cfg(),L={...c.lv};for(const s in S){const own=S
  if(add.length&&!(E[L[s]]?.e==='db'&&eq.includes('db')))L[s]=add.find(i=>E[i].e==='db')||add[0];else if(E[L[s]]?.e&&!eq.includes(E[L[s]].e)){if(own.length)L[s]=own[0];else delete L[s]}}
  save({eq,lv:L,eqSet:true,...extra})};
 /* ---------- Рацион есебі ---------- */
-let fday=wd(new Date());
+let fday=wd(new Date()),fv='log',dday=null;
+const ftabs=()=>`<div class="tabs"><button data-fv="log" aria-pressed="${fv==='log'}">Күнделік</button><button data-fv="plan" aria-pressed="${fv==='plan'}">Мәзір</button></div>`;
 const curW=()=>weights().at(-1)?.kg||cfg().kg0;
 const bmr=()=>{const c=cfg();return 10*curW()+6.25*c.cm-5*c.age+5};
 const kcalT=()=>{const c=cfg();return Math.max(1600,Math.round((bmr()*c.pal+c.goal+c.adj)/50)*50)};
 const src=(d,m)=>cfg().sw[d+'-'+m]??d;
 const dayM=d=>fit(MT.map((_,m)=>FD[src(d,m)][m]),kcalT());
 const amt=x=>x.k==='egg'?Math.round(x.g/55)+' дана':x.k==='milk'||x.k==='kefir'?x.g+' мл':x.g+' г';
-/* Күнделік: әр күні нақты желінген тамақ, кейін мәзір өзгерсе де сол қалпында қалады */
-const ate=k=>{const n=C.docs['n-'+k];if(!n?.m?.length)return null;const d=wd(new Date(k+'T12:00')),L=n.m.slice().sort().map(i=>{if(n.e?.[i])return n.e[i];const q=sum(dayM(d)[i]);return[FD[src(d,i)][i][0],Math.round(q[0]),Math.round(q[1])]});return{L,k:L.reduce((a,x)=>a+x[1],0),p:L.reduce((a,x)=>a+x[2],0)}};
+/* ---------- Күнделік: атауы | орысша іздеу сөздері | 100 г-да ккал,ақуыз,май,көмірсу (~ шамалау) | порция атауы мен грамы ---------- */
+const FOODS=`Сұлы ботқасы, суға піскен|овсянка каша|71,2.5,1.5,12|тәрелке 250
+Сұлы ботқасы, сүтке піскен|овсянка каша на молоке|~100,3.8,3.2,14|тәрелке 250
+Қарақұмық, піскен|гречка гречневая каша|92,3.4,0.6,19.9|тәрелке 200
+Күріш, піскен|рис|130,2.7,0.3,28.2|тәрелке 200
+Күріш ботқасы, сүтке піскен|рисовая каша|~100,2.8,2.5,16.5|тәрелке 250
+Тары ботқасы|пшённая каша пшено|119,3.5,1,23.7|тәрелке 200
+Ұнтақ жарма ботқасы|манная каша манка|86,3.2,1.8,14.6|тәрелке 250
+Арпа жармасы, піскен|перловка|123,2.3,0.4,28.2|тәрелке 200
+Булгур, піскен|булгур|83,3.1,0.2,18.6|тәрелке 200
+Макарон, піскен|макароны спагетти паста|158,5.8,0.9,30.9|тәрелке 220
+Кеспе, піскен|лапша|138,4.5,2.1,25.2|тәрелке 200
+Жасымық, піскен|чечевица|116,9,0.4,20.1|тәрелке 200
+Бұршақ, піскен|горох гороховое пюре|118,8.3,0.4,21.1|тәрелке 200
+Ноқат, піскен|нут|164,8.9,2.6,27.4|тәрелке 150
+Үрмебұршақ, піскен|фасоль|127,8.7,0.5,22.8|тәрелке 150
+Мюсли, гранола|мюсли гранола|489,13.7,24.3,53.9|уыс 50
+Талқан|толокно|~380,11,4,75|ас қасық 15
+Картоп, қайнатылған|картошка вареная|86,1.7,0.1,20|орташа 120
+Картоп, пеште піскен|картошка запеченная|93,2.5,0.1,21.2|орташа 150
+Картоп, қуырылған|жареная картошка|154,2.4,7.2,20.8|тәрелке 200
+Картоп езбесі|пюре картофельное|94,2.2,3.4,14.8|тәрелке 200
+Картоп фри|фри|312,3.4,15,41.4|порция 110
+Ақ нан|белый хлеб батон|266,8.9,3.3,49.4|тілім 30
+Бидай наны, кепекті|хлеб цельнозерновой|252,12.5,3.5,42.7|тілім 30
+Қара бидай наны|ржаной черный хлеб|218,6.4,2.4,40.8|тілім 30
+Таба нан, үй наны|лепешка домашний хлеб|~255,8,2,51|тілім 50
+Лаваш, пита|лаваш|275,9.1,1.2,55.7|жарты 60
+Бауырсақ|баурсаки|~323,5.5,16.4,41.1|дана 25
+Шелпек|лепешка жареная|~330,7,14,44|дана 70
+Құймақ|блины оладьи|227,6.4,9.7,28.3|дана 50
+Бешбармақ, ет|бешбармак мясо по-казахски|~231,15.3,13.1,11.9|тәрелке 350
+Қуырдақ|куырдак жаркое|~210,15,15,4|тәрелке 250
+Палау, етпен|плов|~190,7,8,22|тәрелке 300
+Манты, етпен|манты|~191,10.3,9.1,17|дана 80
+Лағман|лагман|~120,6,4.5,14|кесе 400
+Самса, етпен|самса|~290,10,16,27|дана 120
+Тұшпара|пельмени|198,10.4,6.2,24.6|порция 250
+Чебурек|чебурек|~270,9,15,25|дана 130
+Беляш|беляш|~265,9,14,26|дана 100
+Наурыз көже|наурыз коже|~60,2.5,1.5,9|кесе 300
+Ет сорпасы|бульон сорпа|~35,3,2.5,0.5|кесе 300
+Тауық сорпасы, кеспемен|куриный суп лапша|62,5.8,1.8,5.4|кесе 350
+Борщ|борщ|62,3.6,1.6,8.2|кесе 350
+Қырыққабат сорпасы|щи|68,4.8,2.8,5.6|кесе 350
+Бұршақ сорпасы|гороховый суп|88,5.6,1.8,12.4|кесе 350
+Солянка|солянка|~70,5,4.5,3|кесе 350
+Голубцы|голубцы|~110,6,5.5,9|дана 120
+Фаршталған бұрыш|перец фаршированный|~110,6,5.5,9|дана 180
+Гуляш, бұқтырылған ет|гуляш|~160,16,9,4|порция 150
+Котлет, сиыр еті|котлета говяжья|~230,15,15,9|дана 80
+Котлет, тауық еті|котлета куриная|188,20.4,9.2,7.8|дана 80
+Котлет, балық|котлета рыбная|162,16.2,7.4,8.6|дана 80
+Тефтели, тұздықпен|тефтели фрикадельки|198,14.8,11.4,8.6|порция 150
+Кәуап, қой еті|шашлык баранина|~240,22,17,0|порция 200
+Кәуап, тауық еті|шашлык курица|~165,22,8,1|порция 200
+Донер, шаурма|донер шаурма шаверма|~215,11,11,18|дана 350
+Гамбургер|бургер|295,16.5,14.5,25.5|дана 150
+Чизбургер|бургер|325,18.5,16.5,26|дана 160
+Пицца, ірімшікпен|пицца|268,10.4,12.3,29|тілім 110
+Хот-дог|хотдог сосиска в тесте|~260,9,15,22|дана 130
+Тауық төсі, піскен|куриная грудка филе|165,31,3.6,0|дана 150
+Тауық саны, терісіз, піскен|куриное бедро|179,24.8,8.2,0|дана 100
+Тауық балтыры, піскен|куриная голень|155,24.2,5.7,0|дана 70
+Тауық қанаты, піскен|крылышки|254,23.8,16.9,0|дана 40
+Тауық бауыры|куриная печень|167,24.5,6.5,0.9|порция 120
+Күркетауық төсі, піскен|индейка|147,30.1,2.1,0|порция 150
+Үйрек, піскен|утка|337,19,28.5,0|порция 150
+Сиыр еті, майсыз, піскен|говядина|221,32.2,9.2,0|порция 120
+Сиыр фаршы, піскен|фарш говяжий|254,25.3,16.2,0|порция 120
+Сиыр бауыры|печень говяжья|191,29.1,5.3,5.1|порция 120
+Қой еті, піскен|баранина|225,26.4,12.5,0|порция 120
+Жылқы еті, майсыз, піскен|конина|175,28.1,6.1,0|порция 120
+Қазы|казы конская колбаса|~365,17,33,0|тілім 25
+Шұжық, пісірілген|колбаса вареная докторская|299,10.9,26.1,4.3|тілім 25
+Шұжық, ысталған|колбаса копченая|312,14.8,27.6,2.4|тілім 15
+Сосиска|сосиски сардельки|322,11.7,29.4,2.7|дана 50
+Тушёнка, сиыр еті|тушенка|~217,16,17,0|порция 100
+Жұмыртқа, пісірілген|яйцо вареное|155,12.6,10.6,1.1|дана 50
+Жұмыртқа, қуырылған|яичница глазунья|196,13.2,15.4,0.8|дана 50
+Омлет|омлет|154,10.6,11.7,0.6|порция 120
+Жұмыртқа ағы|белок яичный|52,10.9,0.2,0.7|дана 33
+Тұқы балық, піскен|карп сазан|162,22.9,7.2,0|порция 150
+Көксерке, піскен|судак|119,24.5,1.6,0|порция 150
+Шортан, піскен|щука|113,24.7,0.9,0|порция 150
+Минтай, піскен|минтай|111,23.5,1.2,0|порция 150
+Треска, піскен|треска|105,22.8,0.9,0|порция 150
+Скумбрия, піскен|скумбрия|262,23.9,17.8,0|порция 100
+Форель, піскен|форель|168,23.8,7.4,0|порция 150
+Лосось, піскен|лосось сёмга семга|206,22.1,12.4,0|порция 150
+Қызыл балық, ысталған|сёмга семга копченая слабосоленая|117,18.3,4.3,0|тілім 20
+Майшабақ, тұздалған|селедка сельдь|~215,17.7,16,0|порция 60
+Тунец, өз сөлінде|тунец консервы|116,25.5,1,0|банкі 120
+Сардина, майда|сардина сайра консервы|208,24.6,11.5,0|банкі 150
+Асшаян|креветки|99,24,0.3,0.2|порция 100
+Сүт 2,5%|молоко|52,3.4,2.5,4.8|стақан 250
+Сүт 3,2%|молоко цельное|61,3.2,3.3,4.8|стақан 250
+Айран, кефир 2,5%|айран кефир|56,3.4,2.5,4.8|стақан 250
+Қымыз|кумыс|~40,2.1,1.5,4|кесе 250
+Шұбат|шубат|~82,4,5,5|кесе 250
+Йогурт, қоспасыз|йогурт натуральный|61,3.5,3.3,4.7|порция 125
+Йогурт, жемісті|йогурт фруктовый|105,4.9,1.4,18.6|порция 125
+Грек йогурты|йогурт греческий|97,9,5,3.6|порция 140
+Сүзбе, майсыз|творог обезжиренный|72,12.5,0.5,3.5|пакет 180
+Сүзбе 2%|творог|81,10.5,2.3,4.8|пакет 180
+Сүзбе 4–5%|творог|98,11,4.5,3.5|пакет 180
+Сырник|сырники|188,10.4,6.8,22.4|дана 60
+Қаймақ 10%|сметана|116,3,10,4.2|ас қасық 20
+Қаймақ 20%|сметана|204,2.8,20,4|ас қасық 20
+Ірімшік, қатты|сыр твердый голландский|356,24.9,27.4,2.2|тілім 20
+Моцарелла|сыр моцарелла|299,22.2,22.1,2.4|порция 50
+Брынза, фета|сыр брынза фета|265,14.2,21.5,3.9|порция 50
+Құрт|курт|~255,25,16,3|дана 10
+Қойытылған сүт|сгущенка сгущенное молоко|321,7.9,8.7,54.4|ас қасық 20
+Сары май|масло сливочное|717,0.9,81.1,0.1|шай қасық 5
+Күнбағыс майы|масло подсолнечное растительное|884,0,100,0|ас қасық 14
+Зәйтүн майы|масло оливковое|884,0,100,0|ас қасық 14
+Майонез|майонез|680,1,74.9,0.6|ас қасық 15
+Кетчуп|кетчуп|112,1.4,0.1,28|ас қасық 15
+Жаңғақ|грецкий орех|654,15.2,65.2,13.7|уыс 30
+Бадам|миндаль|579,21.2,49.9,21.6|уыс 30
+Жержаңғақ|арахис|587,24.4,49.7,21.3|уыс 30
+Кешью|кешью|574,15.3,46.4,32.7|уыс 30
+Пісте|фисташки|560,20.2,45.3,27.2|уыс 30
+Шемішке|семечки подсолнечные|584,20.8,51.5,20|уыс 30
+Жержаңғақ пастасы|арахисовая паста|588,21.9,49.5,24|ас қасық 16
+Алма|яблоко|52,0.3,0.2,13.8|дана 180
+Банан|банан|89,1.1,0.3,22.8|дана 120
+Апельсин|апельсин|47,0.9,0.1,11.8|дана 150
+Мандарин|мандарин|53,0.8,0.3,13.3|дана 70
+Лимон|лимон|29,1.1,0.3,9.3|тілім 10
+Грейпфрут|грейпфрут|42,0.8,0.1,11|жарты 150
+Алмұрт|груша|57,0.4,0.1,15.2|дана 170
+Жүзім|виноград|69,0.7,0.2,18.1|уыс 100
+Шабдалы|персик|39,0.9,0.3,9.5|дана 150
+Өрік|абрикос урюк|48,1.4,0.4,11.1|дана 35
+Алхоры|слива|46,0.7,0.3,11.4|дана 60
+Қарбыз|арбуз|30,0.6,0.2,7.6|тілім 300
+Қауын|дыня|34,0.8,0.2,8.2|тілім 200
+Құлпынай|клубника|32,0.7,0.3,7.7|уыс 100
+Таңқурай|малина|52,1.2,0.7,11.9|уыс 100
+Шие|черешня вишня|63,1.1,0.2,16|уыс 100
+Қарақат|смородина|63,1.4,0.4,15.4|уыс 100
+Киви|киви|61,1.1,0.5,14.7|дана 75
+Құрма жемісі (хурма)|хурма|70,0.6,0.2,18.6|дана 170
+Анар|гранат|83,1.7,1.2,18.7|жарты 100
+Манго|манго|60,0.8,0.4,15|жарты 150
+Ананас|ананас|50,0.5,0.1,13.1|тілім 85
+Авокадо|авокадо|160,2,14.7,8.5|жарты 70
+Мейіз|изюм|299,3.3,0.3,79.3|уыс 30
+Құрма|финики|282,2.5,0.4,75|дана 8
+Кепкен өрік|курага урюк|241,3.4,0.5,62.6|дана 8
+Қара өрік|чернослив|240,2.2,0.4,63.9|дана 10
+Қызанақ|помидор томат|18,0.9,0.2,3.9|дана 120
+Қияр|огурец|15,0.7,0.1,3.6|дана 100
+Қырыққабат|капуста|25,1.3,0.1,5.8|порция 100
+Сәбіз|морковь|41,0.9,0.2,9.6|дана 70
+Қызылша, піскен|свекла|44,1.7,0.2,10|порция 100
+Пияз|лук|40,1.1,0.1,9.3|дана 80
+Сарымсақ|чеснок|149,6.4,0.5,33.1|түйір 4
+Тәтті бұрыш|перец болгарский|26,1,0.3,6|дана 130
+Кәді|кабачок|17,1.2,0.3,3.1|порция 150
+Баялды, піскен|баклажан|35,0.8,0.2,8.7|порция 150
+Асқабақ, піскен|тыква|20,0.7,0.1,4.9|порция 150
+Шалғам, редис|редис редиска|16,0.7,0.1,3.4|порция 60
+Гүлді қырыққабат, піскен|цветная капуста|32,3,0.3,6.3|порция 150
+Брокколи, піскен|брокколи|35,2.4,0.4,7.2|порция 150
+Жүгері, піскен|кукуруза|96,3.4,1.5,21|порция 100
+Саңырауқұлақ, қуырылған|грибы шампиньоны|~70,3.5,5,3.5|порция 100
+Тұздалған қияр|соленый огурец|11,0.3,0.2,2.3|дана 60
+Ашыған қырыққабат|квашеная капуста|19,0.9,0.1,4.3|порция 100
+Көк шөп (аскөк, ақжелкен)|зелень укроп петрушка|43,3.5,1.1,7|уыс 10
+Көкөніс салаты, маймен|салат овощной помидор огурец|~72,0.9,6,3.5|порция 200
+Қырыққабат салаты, маймен|салат из капусты|~83,1.2,6,6|порция 150
+Винегрет|винегрет|108,1.8,4.5,16.5|порция 200
+Оливье|оливье|~190,5,15,9|порция 200
+Грек салаты|греческий салат|115,3.5,9,6.5|порция 200
+Қант|сахар|387,0,0,100|шай қасық 5
+Бал|мед мёд|304,0.3,0,82.4|шай қасық 8
+Тосап, варенье|варенье джем|278,0.4,0.1,68.9|ас қасық 20
+Қара шоколад 70%|темный горький шоколад|598,7.8,42.6,45.9|бөлік 10
+Сүтті шоколад|молочный шоколад|535,7.7,29.7,59.4|бөлік 10
+Печенье|печенье|464,5.4,19.6,67.3|дана 10
+Сұлы печеньесі|овсяное печенье|450,6.2,18.1,68.7|дана 20
+Пряник|пряники|~360,5,4,76|дана 30
+Вафли|вафли|~520,4,29,62|дана 15
+Халва|халва|469,12.5,21.5,60.5|порция 30
+Жент|жент|~450,10,20,58|порция 30
+Зефир|зефир пастила|~318,1,0.2,79|дана 35
+Торт|торт пирожное|371,5,17,52|тілім 100
+Круассан|круассан|406,8.2,21,45.8|дана 60
+Балмұздақ|мороженое пломбир|207,3.5,11,23.6|дана 80
+Чипсы|чипсы|532,6.4,34,53.8|уыс 25
+Попкорн|попкорн|387,12.9,4.5,77.8|порция 30
+Қара шай, қантсыз|чай черный зеленый|1,0,0,0.3|кесе 200
+Сүт қосқан шай, қантсыз|чай с молоком|~12,0.7,0.6,1.1|кесе 200
+Кофе, қантсыз|кофе черный|2,0.1,0,0.3|кесе 200
+Капучино, қантсыз|капучино латте кофе с молоком|~40,2.2,2.1,3.3|стақан 250
+Кола|кола газировка лимонад|42,0,0.3,10.4|стақан 250
+Алма шырыны|сок яблочный|46,0.1,0.1,11.3|стақан 250
+Апельсин шырыны|сок апельсиновый|45,0.7,0.2,10.4|стақан 250
+Компот|компот|48,0.2,0,12.2|стақан 250
+Кисель|кисель|54,0.4,0,13.2|стақан 250
+Квас|квас|~27,0.2,0,6.5|стақан 250
+Протеин ұнтағы|протеин сывороточный whey|385,66.7,5.1,18|өлшем 30
+Сыра|пиво|43,0.5,0,3.6|бөтелке 500
+Құрғақ шарап, қызыл|вино|85,0.1,0,2.6|бокал 150
+Арақ|водка|231,0,0,0|рюмка 50`.split('\n').map(l=>{const[n,ru,q,po]=l.split('|'),i=po.lastIndexOf(' ');return{n,ru,ap:q[0]==='~',q:q.replace('~','').split(',').map(Number),po:[po.slice(0,i),+po.slice(i+1)]}})
+ .concat(['oat','buck','rice','pasta','barley','lent','bean'].map(k=>({n:K[k][0].includes('құрғақ')?K[k][0]:K[k][0]+', құрғақ',ru:'сухой сухая крупа '+{oat:'овсянка геркулес',buck:'гречка',rice:'рис',pasta:'макароны',barley:'перловка',lent:'чечевица',bean:'фасоль'}[k],q:K[k].slice(1,5),po:['порция',70]})));
+/* Күн жазбасы n-<күн>: m мен e мәзірден желінген тамақ, x өзі енгізген тамақ {i, s тамақ уағы, n, g, u порциямен, q ккал-ақуыз-май-көмірсу} */
+const day=k=>{const n=C.docs['n-'+k];if(!n)return null;const d=wd(new Date(k+'T12:00')),L=[];
+ (n.m||[]).slice().sort().forEach(i=>{const e=n.e?.[i],q=sum(dayM(d)[i]);L.push({i:'m'+i,s:i,n:e?e[0]:FD[src(d,i)][i][0],q:e?[e[1],e[2],e[3]??q[2],e[4]??q[3]]:q.slice(0,4)})});
+ L.push(...(n.x||[]));return L.length?L:null};
+const tot=L=>(L||[]).reduce((t,x)=>t.map((v,j)=>v+(x.q[j]||0)),[0,0,0,0]);
+const ate=k=>{const D=day(k);if(!D)return null;const t=tot(D);return{L:D.slice().sort((a,b)=>a.s-b.s).map(x=>[x.n,Math.round(x.q[0])]),k:Math.round(t[0]),p:Math.round(t[1]),t}};
+const putDay=(k,o)=>{const n={m:[],e:{},x:[],...C.docs['n-'+k],...o};put('n-'+k,n.m.length||n.x.length?n:null)};
+const eatMenu=(k,i)=>{const n=C.docs['n-'+k]||{},m=n.m||[],e={...n.e},on=!m.includes(i),d=wd(new Date(k+'T12:00')),q=sum(dayM(d)[i]);if(on)e[i]=[FD[src(d,i)][i][0],...q.slice(0,4).map(Math.round)];else delete e[i];putDay(k,{m:on?[...m,i]:m.filter(x=>x!==i),e})};
+/* Іздеу: қазақша әріптер орыс пернетақтасымен терілсе де табылады */
+const nz=s=>s.toLowerCase().replace(/[әөүұқғңіһёй]/g,c=>({ә:'а',ө:'о',ү:'у',ұ:'у',қ:'к',ғ:'г',ң:'н',і:'и',һ:'х',ё:'е',й:'и'}[c]));
+const own=()=>(C.docs.foods?.l||[]).map(f=>({...f,own:1,ru:'',po:f.u?null:['порция',f.g||100]}));
+const recent=()=>{const seen=new Set(),R=[];Object.keys(C.docs).filter(k=>k.startsWith('n-')).sort().reverse().forEach(k=>(C.docs[k].x||[]).slice().reverse().forEach(x=>{if(seen.has(x.n)||R.length>11)return;seen.add(x.n);const f=[...own(),...FOODS].find(f=>f.n===x.n);R.push({...(f||{n:x.n,u:x.u,ap:x.ap,q:x.q.map(v=>x.g?v*(x.u?1:100)/x.g:0),po:x.u?null:['порция',x.g]}),last:x.g})}));return R};
+const START=['Жұмыртқа, пісірілген','Ақ нан','Таба нан, үй наны','Сүт қосқан шай, қантсыз','Қант','Палау, етпен','Қуырдақ','Картоп, қуырылған','Макарон, піскен','Күріш, піскен','Қарақұмық, піскен','Сиыр еті, майсыз, піскен','Тауық төсі, піскен','Айран, кефир 2,5%','Сүзбе 4–5%','Банан','Алма'];
+const find=s=>{const w=nz(s).split(/[^a-zа-я0-9%]+/).filter(Boolean);if(!w.length){const R=recent();return[...R,...own().filter(f=>!R.some(r=>r.n===f.n)),...START.filter(n=>!R.some(r=>r.n===n)).map(n=>FOODS.find(f=>f.n===n))].slice(0,20)}
+ return[...own(),...FOODS].map(f=>{const a=nz(f.n),W=(a+' '+nz(f.ru)).split(/[^a-zа-я0-9%]+/);if(!w.every(q=>W.some(x=>x.startsWith(q))))return;return[a.startsWith(w[0])?0:1,f]}).filter(Boolean).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,40)};
+const fq=(f,g)=>f.q.map(v=>Math.round(v*g/(f.u?1:100)*10)/10);
 /* BUY: 1 г тамақ үшін неше г сатып алу керек (пісу, қабық, бас пен сүйек; шамамен) */
 const BUY={chick:1.33,beef:1.33,horse:1.33,carp:2.4,trout:1.9,pot:1.2,ban:1.55,car:1.15,on:1.1,cab:1.2,beet:1.25,pep:1.2,pum:1.4,apple:1.1,cuc:1.03,tom:1.03};
 /* PR: [баға ₸, дереккөз]. o: ресми апталық баға, Қызылорда, 15.12.2026; s: дүкен бағасы; e: шамалау. Бірлігі: UN */
@@ -368,6 +596,8 @@ const PR={oat:[1060,'s'],buck:[491,'o'],rice:[538,'o'],pasta:[436,'o'],barley:[7
 const UN=k=>k==='egg'?'10 дана':k==='tuna'?'банкі':/^(milk|kefir|oil)$/.test(k)?'л':'кг';
 const price=k=>{const v=cfg().price?.[k];return typeof v==='number'&&v>0&&v<1e6?v:PR[k][0]};
 const tg=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0₸';
+/* Бір өнімнің құны: g желінетін грамм */
+const costOf=(k,g)=>{g*=BUY[k]||1;return price(k)*(k==='egg'?g/550:k==='tuna'?g/100:k==='oil'?g/920:g/1000)},costM=m=>m.reduce((a,x)=>a+costOf(x.k,x.g),0);
 /* Апталық тізім: [өнім, мөлшері, құны]. Тунец банкісі шамамен 100 г, май 0,92 г/мл */
 const shopL=()=>{const T={};DN.forEach((_,d)=>dayM(d).flat().forEach(x=>T[x.k]=(T[x.k]||0)+x.g));return Object.keys(K).filter(k=>T[k]).map(k=>{const g=T[k]*(BUY[k]||1),n=k==='egg'?Math.round(g/55):k==='tuna'?Math.ceil(g/100):0,ml=/^(milk|kefir)$/.test(k);
  return[k,n?n+(k==='egg'?' дана':' банкі'):g>=1000?num(Math.ceil(g/100)/10)+(ml?' л':' кг'):Math.ceil(g/10)*10+(ml?' мл':' г'),price(k)*(k==='egg'?n/10:k==='tuna'?n:k==='oil'?g/920:g/1000)]})};
@@ -383,7 +613,7 @@ const SCI=[
  ['Калория есебі','Тыныштықтағы шығын: 10 × салмақ + 6,25 × бой − 5 × жас + 5. Ол қозғалыс коэффициентіне көбейтіледі. Коэффициент пен мақсатқа қосылатын калория менің шамалауым, сондықтан таразыға қарап түзетіледі.','Mifflin, 1990: 498 адам','https://pubmed.ncbi.nlm.nih.gov/2305711/'],
  ['Бұлшықет қосу үшін аздап артық калория','Калорияны 5–20%-ға арттыру не аптасына дене салмағының 0,25–0,5%-ын қосу ұсынылады. Одан көп жегенде негізінен май қосылған. Қосымша 250 ккал, яғни шамамен 10% қосады. Зерттеу шағын әрі жаттыққан адамдармен өткен.','Helms, 2023: 17 адам, 8 апта','https://pmc.ncbi.nlm.nih.gov/articles/PMC10620361/'],
  ['Мәзірдің сапасы','Күніне кемі 400 г көкөніс пен жеміс, кемі 25 г талшық, 5 г-нан аз тұз. Май калорияның 30%-ынан, қаныққан май 10%-ынан, бос қант 10%-ынан аспауы керек.','ДДҰ, салауатты тамақтану','https://www.who.int/news-room/fact-sheets/detail/healthy-diet'],
- ['Өнімдердің құрамы','Калория мен ақуыз USDA кестесіндегі орташа мәндерден алынған, дүкендегі өнімде сәл өзгеше болуы мүмкін.','Деректер: TempoLife (tempolife.app), CC-BY-4.0, негізі USDA','https://tempolife.app']];
+ ['Өнімдердің құрамы','Калория мен ақуыз USDA кестесіндегі орташа мәндерден алынған, дүкендегі өнімде сәл өзгеше болуы мүмкін. Күнделікте ≈ белгісімен тұрған қазақ тағамдары мен дайын тамақтар рецептке қарай шамаланған.','Деректер: TempoLife (tempolife.app), CC-BY-4.0, негізі USDA','https://tempolife.app']];
 /* ---------- Беттер ---------- */
 let V='today',W=C.docs.draft||null,open=false,sel='push';
 const ico={food:'<path d="M4 11h16a8 8 0 0 1-5 7.4V20H9v-1.6A8 8 0 0 1 4 11zM9 3c-1 1.500 1 2.500 0 4M14 3c-1 1.500 1 2.500 0 4"/>',today:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',prog:'<path d="M4 20V12M10 20V5M16 20v-6M21 20H3"/>',lib:'<circle cx="12" cy="4.5" r="2"/><path d="M4 9h16M12 9v6M12 15l-4 6M12 15l4 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/>'};
@@ -412,21 +642,32 @@ prog(){const L=logs(),now=new Date(),m0=mon(now),wk=[...Array(8)].map((_,i)=>{co
  <div class="sec"><h2>Дене салмағы</h2><form id="bwf" class="row"><input id="bw" inputmode="decimal" autocomplete="off" aria-label="Бүгінгі салмақ, кг" placeholder="Бүгінгі салмақ, кг"><button class="alt" style="min-height:50px;background:var(--ink);color:var(--bg)">Жазу</button></form><div style="margin-top:16px">${line([{x:'Басында',y:cfg().kg0},...bw.slice(-11).map(b=>({x:b.d.slice(8)+'.'+b.d.slice(5,7),y:b.kg}))],'кг')}</div></div>
  <div class="sec"><h2>Тамақ күнделігі</h2>${(()=>{const T=[...Array(7)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i);return{d,a:ate(dk(d))}}),g=Math.round(curW()*1.6),mx=Math.max(g,...T.map(x=>x.a?.p||0));
   const D=Object.keys(C.docs).filter(k=>k.startsWith('n-')).map(k=>k.slice(2)).filter(ate).sort().reverse();
-  return D.length?`<p class="mute">Соңғы 7 күнде желінген ақуыз, г. Күніне кемі ${g} г керек.</p><div class="bars" style="grid-template-columns:repeat(7,1fr)">${T.map(x=>`<div class="${x.a?'':'z'}"><b>${x.a?x.a.p:''}</b><i style="height:${(x.a?.p||0)/mx*78}%"></i>${DN[wd(x.d)]}</div>`).join('')}</div>${D.map(k=>{const a=ate(k);return`<div class="item"><span><b>${fd(k+'T12:00')}: ${a.k} ккал, ақуыз ${a.p} г</b><small>${a.L.map(x=>esc(x[0])).join('<br>')}</small></span></div>`}).join('')}`:'<p class="mute">«Тамақ» бөлімінде «Жедім» деп белгілесеңіз, әр күннің жазбасы осында жиналады.</p>'})()}</div>
+  return D.length?`<p class="mute">Соңғы 7 күнде желінген ақуыз, г. Күніне кемі ${g} г керек.</p><div class="bars" style="grid-template-columns:repeat(7,1fr)">${T.map(x=>`<div class="${x.a?'':'z'}"><b>${x.a?x.a.p:''}</b><i style="height:${(x.a?.p||0)/mx*78}%"></i>${DN[wd(x.d)]}</div>`).join('')}</div>${D.map(k=>{const a=ate(k);return`<div class="item"><span><b>${fd(k+'T12:00')}: ${a.k} ккал, ақуыз ${a.p} г</b><small>${a.L.map(x=>esc(x[0])+', '+x[1]+' ккал').join('<br>')}</small></span></div>`}).join('')}`:'<p class="mute">«Тамақ» бөлімінде жеген тамағыңызды қоссаңыз, әр күннің жазбасы осында жиналады.</p>'})()}</div>
  <div class="sec"><h2>Жаттығу тарихы</h2>${L.length?L.slice().reverse().map(l=>`<div class="item"><span class="num" style="font-size:34px;width:34px;text-align:center">${esc(l.type)}</span><span><b>${fd(l.t)}</b><small>${l.ex.map(e=>`${E[e.id]?.n||''}: ${e.r.join(', ')}${e.kg?` × ${num(e.kg)} кг`:''}`).map(esc).join('<br>')}</small></span><button class="link" data-del="${esc(l.id)}">Өшіру</button></div>`).join(''):'<p class="mute">Әзірге жазба жоқ.</p>'}<p class="mute" id="sync" style="padding:16px 0">${syncT()}</p></div></main>${nav()}`},
-food(){const c=cfg(),t=kcalT(),M=dayM(fday),all=M.flat(),S6=sum(all),isT=fday===wd(new Date()),eat=isT?(C.docs['n-'+dk()]?.m||[]):[],pe=isT?ate(dk())?.p||0:0,R=Math.round,w=curW(),chip=(a,v,on,n)=>`<button data-${a}="${v}" aria-pressed="${on}">${n}</button>`;
+food(){return fv==='log'?pages.flog():pages.plan()},
+flog(){const k=dday||dk(),R=Math.round,t=kcalT(),D=day(k)||[],s=tot(D),left=t-R(s[0]),pr=R(curW()*1.6),fa=R(t*.3/9),ca=R((t-pr*4-fa*9)/4),dt=new Date(k+'T12:00'),y=new Date(dt);y.setDate(y.getDate()-1);
+ const Y=day(dk(y))||[],M=dayM(wd(dt)),nd=new Date(),W7=[...Array(7)].map((_,i)=>{const d=new Date(nd.getFullYear(),nd.getMonth(),nd.getDate()-6+i);return{d,a:ate(dk(d))}}),mx=Math.max(t,...W7.map(x=>x.a?.k||0)),got=W7.filter(x=>x.a);
+ return`<main><div class="field">${ftabs()}<div class="row sp" style="margin-top:14px"><button class="alt on-f" data-dd="-1" aria-label="Алдыңғы күн">‹</button><b>${k===dk()?'Бүгін, ':''}${fd(dt)}, ${DF[wd(dt)]}</b><button class="alt on-f" data-dd="1" aria-label="Келесі күн" ${k===dk()?'disabled style="opacity:.35"':''}>›</button></div>
+ <div class="num" id="left" style="font-size:64px;margin-top:14px">${Math.abs(left)} ккал</div><p>${left>=0?'бүгінгі мөлшерге дейін қалды'.replace('бүгінгі',k===dk()?'бүгінгі':'күндік'):'мөлшерден артық'}. Желінді ${R(s[0])}, мақсат ${t}.</p><div class="bar" style="margin-top:12px"><i style="width:${Math.min(100,s[0]/t*100)}%"></i></div>
+ <div class="stats">${[['ақуыз',s[1],pr],['май',s[2],fa],['көмірсу',s[3],ca]].map(([n,v,g],i)=>`<div><div class="num" style="font-size:36px">${R(v)} г</div><span>${n}, ${i?'шамамен':'кемі'} ${g} г</span></div>`).join('')}</div></div>
+ ${MT.map((n,i)=>{const L=D.filter(x=>x.s===i),q=tot(L),yl=Y.filter(x=>x.s===i);return`<div class="sec"><div class="row sp"><h2>${n}</h2><b>${L.length?R(q[0])+' ккал':''}</b></div>${L.map(x=>`<button class="item" data-ed="${esc(x.i)}"><span style="flex:1"><b>${esc(x.n)}</b><small>${x.g?num(x.g)+(x.u?' порция':' г')+', ':x.i[0]==='m'?'мәзірден, ':''}ақуыз ${R(x.q[1])} г</small></span><b style="white-space:nowrap">${x.ap?'≈ ':''}${R(x.q[0])} ккал</b></button>`).join('')}
+ <div class="chips" style="margin-top:12px"><button class="add" data-add="${i}">Тамақ қосу</button>${L.length?'':`<button data-meal="${i}">Мәзірдегіні жедім, ${R(sum(M[i])[0])} ккал</button>${yl.length?`<button data-rep="${i}">Кешегіні қайталау, ${R(tot(yl)[0])} ккал</button>`:''}`}</div></div>`}).join('')}
+ <div class="sec"><h2>Соңғы 7 күн</h2>${got.length?`<div class="bars" style="grid-template-columns:repeat(7,1fr)">${W7.map(x=>`<div class="${x.a?'':'z'}"><b>${x.a?x.a.k:''}</b><i style="height:${(x.a?.k||0)/mx*78}%"></i>${DN[wd(x.d)]}</div>`).join('')}</div><p class="mute" style="margin-top:10px">Жазба бар ${got.length} күннің орташасы ${R(got.reduce((a,x)=>a+x.a.k,0)/got.length)} ккал. Күндік мақсат ${t} ккал.</p>`:'<p class="mute">Алғашқы тамақты қосқаннан кейін бағандар осында шығады.</p>'}</div>
+ <div class="note"><h3>Дәл есептеу үшін</h3><ul><li>Піскен тағамды піскен күйінде, жарманы құрғақ күйінде өлшесеңіз, тізімнен дәл сол түрін таңдаңыз.</li><li>Қуырған майды бөлек қосыңыз: 1 ас қасық май шамамен 124 ккал.</li><li>≈ белгісі бар тағамның калориясы рецептке қарай едәуір өзгереді.</li></ul></div></main>${nav()}`},
+plan(){const c=cfg(),t=kcalT(),M=dayM(fday),all=M.flat(),S6=sum(all),isT=fday===wd(new Date()),eat=isT?(C.docs['n-'+dk()]?.m||[]):[],pe=isT?tot(day(dk()))[1]:0,R=Math.round,w=curW(),chip=(a,v,on,n)=>`<button data-${a}="${v}" aria-pressed="${on}">${n}</button>`;
  const mac=[['Ақуыз',S6[1],4],['Май',S6[2],9],['Көмірсу',S6[3],4]],mt=mac.reduce((a,m)=>a+m[1]*m[2],0),shop=shopL(),cost=shop.reduce((a,x)=>a+x[2],0),got=C.docs.shop?.k||[];
- return`<main><div class="field"><h1>Тамақ рационы</h1><div class="stats"><div><div class="num">${t}</div><span>ккал күніне</span></div><div><div class="num">${R(S6[1])} г</div><span>ақуыз мәзірде, кемі ${R(w*1.6)} г керек</span></div><div><div class="num">${isT?R(pe)+' г':R(S6[4])+' г'}</div><span>${isT?'ақуыз бүгін желінді':'талшық, кемі 25 г керек'}</span></div></div>
+ return`<main><div class="field">${ftabs()}<h1 style="margin-top:16px">Апталық мәзір</h1><div class="stats"><div><div class="num">${t}</div><span>ккал күніне</span></div><div><div class="num">${R(S6[1])} г</div><span>ақуыз мәзірде, кемі ${R(w*1.6)} г керек</span></div><div><div class="num">${isT?R(pe)+' г':R(S6[4])+' г'}</div><span>${isT?'ақуыз бүгін желінді':'талшық, кемі 25 г керек'}</span></div></div>
  ${isT?`<div class="bar" style="margin-top:14px"><i style="width:${Math.min(100,pe/S6[1]*100)}%"></i></div>`:''}</div>
  <div class="sec"><div class="chips dd">${DN.map((d,i)=>chip('fday',i,i===fday,d)).join('')}</div>
- ${M.map((m,i)=>{const q=sum(m);return`<div class="set"><div class="row sp"><span class="mute">${MT[i]}</span><span class="mute">${R(q[0])} ккал, ақуыз ${R(q[1])} г</span></div><h3>${FD[src(fday,i)][i][0]}</h3><p>${m.map(x=>`${K[x.k][0]} <b>${amt(x)}</b>`).join(', ')}</p><div class="chips">${isT?`<button data-eat="${i}" aria-pressed="${eat.includes(i)}">${eat.includes(i)?'Желінді':'Жедім'}</button>`:''}<button data-sw="${i}">Басқасына ауыстыру</button></div></div>`}).join('')}</div>
+ ${M.map((m,i)=>{const q=sum(m);return`<div class="set"><div class="row sp"><span class="mute">${MT[i]}</span><span class="mute">${R(q[0])} ккал, ақуыз ${R(q[1])} г, ${tg(R(costM(m)/10)*10)}</span></div><h3>${FD[src(fday,i)][i][0]}</h3><p>${m.map(x=>`${K[x.k][0]} <b>${amt(x)}</b>`).join(', ')}</p><div class="chips">${isT?`<button data-eat="${i}" aria-pressed="${eat.includes(i)}">${eat.includes(i)?'Желінді':'Жедім'}</button>`:''}<button data-sw="${i}">Басқасына ауыстыру</button></div></div>`}).join('')}
+ ${isT?(()=>{const T=(day(dk())||[]).filter(x=>x.i[0]==='m'),s=tot(T);return`<div class="sumb" id="eatsum" aria-live="polite"><b>Белгіленген ${eat.length} тамақ</b><span>${tg(R(eat.reduce((a,i)=>a+costM(M[i]),0)/10)*10)}, ${R(s[0])} ккал, ақуыз ${R(s[1])} г</span></div>`})():''}</div>
  <div class="sec"><h2>Күндік құрамы</h2>${mac.map(([n,g,k])=>`<div style="margin-bottom:12px"><div class="row sp"><b>${n}</b><span>${R(g)} г, ${R(g*k/mt*100)}%</span></div><div class="bar" style="background:var(--line);height:10px"><i style="width:${g*k/mt*100}%;background:var(--red)"></i></div></div>`).join('')}<p class="mute">Талшық ${R(S6[4])} г, көкөніс пен жеміс ${all.filter(x=>VEG.test(x.k)).reduce((a,x)=>a+x.g,0)} г, қаныққан май калорияның ${R(S6[5]*9/S6[0]*100)}%-ы.</p></div>
  <div class="sec"><h2>Калорияны баптау</h2><div class="set" style="padding-top:0"><h3>Мақсат</h3><div class="chips">${GOAL.map(([v,n])=>chip('goal',v,c.goal===v,n)).join('')}</div></div><div class="set"><h3>Күнделікті қозғалыс</h3><div class="chips">${PAL.map(([v,n])=>chip('pal',v,c.pal===v,n)).join('')}</div></div>
  <div class="set"><h3>Қолмен түзету</h3><p class="mute">${c.goal>0?`Аптасына ${num2(w*.0025)}–${num2(w*.005)} кг қосу жеткілікті. Аптасына 2–3 рет таңертең өлшеніп, 2 аптада бір қараңыз: салмақ өспесе, 100 ккал қосыңыз, бұдан тез өссе, 100 ккал азайтыңыз.`:'Формула орташа есеп береді. 2 аптадан кейін таразыға қараңыз: салмақ күткеннен тез түссе, 100 ккал қосыңыз, өсіп кетсе, азайтыңыз.'}</p><div class="step"><button data-adj="-50" aria-label="Калорияны азайту">−</button><span><span class="num">${t}</span><small>ккал${c.adj?`, түзету ${c.adj>0?'+':'−'}${Math.abs(c.adj)}`:''}</small></span><button data-adj="50" aria-label="Калорияны көбейту">+</button></div></div></div>
  <div class="sec"><h2>Тамаққа кететін қаржы</h2><div class="stats" style="margin-top:0"><div><div class="num" id="cw" style="font-size:min(32px,7.2vw)">${tg(R(cost/100)*100)}</div><span>аптасына</span></div><div><div class="num" id="cm" style="font-size:min(32px,7.2vw)">${tg(R(cost*365/84/1000)*1000)}</div><span>айына</span></div><div><div class="num" style="font-size:min(32px,7.2vw)">${tg(R(cost/70)*10)}</div><span>күніне</span></div></div>
  <p class="mute" style="margin:12px 0">Бір адамға, тек осы мәзірдегі өнімдер. Шай, тұз, дәмдеуіш кірмейді. Бүтін қаптамамен алғандықтан, алғашқы аптада көбірек төлейсіз, артығы кейінгі апталарға қалады.</p>
  <p class="mute" style="margin-bottom:12px">Негізгі бағалар: <a class="link" href="https://qazatlas.kz/ru/city/kyzylorda/tseny-na-produkty" target="_blank" rel="noopener">Ұлттық статистика бюросы, Қызылорда, 2026 ж. 15 желтоқсан</a>. Қалғаны дүкен бағасы не шамалау.</p><button class="alt" data-do="prices">Бағаларды көру және түзету</button></div>
- <div class="sec"><h2>Апталық сатып алу тізімі</h2><p class="mute">Ет, балық пен көкөніс тазаланбаған, шикі күйінде есептелген. Алған нәрсеңізді белгілеңіз.</p>${shop.map(([k,g,v])=>`<button class="item" data-got="${k}" role="checkbox" aria-checked="${got.includes(k)}"><span class="tick">${got.includes(k)?'✓':''}</span><span>${K[k][0].replace(/, (піскен|құрғақ)/,'')}</span><span style="text-align:right"><b>${g}</b><small>${tg(v)}</small></span></button>`).join('')}${got.length?'<button class="link" data-do="unshop">Белгілерді тазалау</button>':''}</div>
+ <div class="sec"><h2>Апталық сатып алу тізімі</h2><p class="mute">Ет, балық пен көкөніс тазаланбаған, шикі күйінде есептелген. Алған нәрсеңізді белгілеңіз.</p>${shop.map(([k,g,v])=>`<button class="item" data-got="${k}" role="checkbox" aria-checked="${got.includes(k)}"><span class="tick">${got.includes(k)?'✓':''}</span><span>${K[k][0].replace(/, (піскен|құрғақ)/,'')}</span><span style="text-align:right"><b>${g}</b><small>${tg(v)}</small></span></button>`).join('')}${(()=>{const g=shop.filter(x=>got.includes(x[0])),s=g.reduce((a,x)=>a+x[2],0);return`<div class="sumb" id="shopsum" aria-live="polite"><b>Белгіленген ${g.length} өнім: ${tg(s)}</b><span>Қалғаны ${shop.length-g.length} өнім: ${tg(cost-s)}</span></div>`})()}${got.length?'<button class="link" data-do="unshop">Белгілерді тазалау</button>':''}</div>
  <div class="note"><h3>Ескеріңіз</h3><ul><li>Бүйрек ауруы, қант диабеті не подагра болса, бұл мәзірді дәрігермен келіспей бастамаңыз.</li><li>Аллергия беретін өнім болса, сол тамақты ауыстырыңыз.</li><li>Тұзды барлығы күніне 5 граммнан, яғни бір шай қасықтан асырмаңыз. Шайды қантсыз ішіңіз.</li></ul><button class="alt" style="background:var(--ink);color:var(--bg)" data-do="sci">Ғылыми негізі</button></div></main>${nav()}`},
 lib(){return`<main><div class="field"><h1>Жаттығулар</h1><p style="margin-top:6px">Әр топта жеңілден қиынға қарай тізілген. Белгіленгені жоспарыңызда тұр.</p></div><div class="sec"><h2>Қыздыру</h2>${wuL(Object.values(WM))}</div>${Object.entries(S).map(([k,s])=>`<div class="sec"><h2>${s.n}</h2>${s.l.map(id=>item(id,(lv(k)===id?'<b class="link">Жоспарда</b>':'')+E[id].ru+(E[id].e?`, ${EQ[E[id].e].toLowerCase()} керек`:''),`data-info="${id}" data-s="${k}"`)).join('')}</div>`).join('')}</main>${nav()}`},
 set(){const c=cfg(),chip=(a,v,on,n)=>`<button data-${a}="${v}" aria-pressed="${on}">${n}</button>`;
@@ -502,7 +743,21 @@ const show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
 const info=(id,slot)=>{const e=E[id],c=cfg(),cur=slot&&lv(slot)===id;show(`<div class="field">${fig(e.m,e.bag)}</div><div class="in"><h2>${e.n}</h2><p class="mute">${e.ru}. ${rng(e)}</p><ol>${e.c.map(t=>`<li>${t}</li>`).join('')}</ol>${e.bag?'<p class="mute">Рюкзакқа кітап не су құтысын салыңыз: 1 литр су шамамен 1 кг. Бастамас бұрын бау мен сыдырмасын тексеріңіз.</p>':''}${slot&&!cur?has(id,c)?`<button class="big" data-pick="${id}" data-s="${slot}">Жоспарға қою</button>`:`<p>Бұған ${EQ[e.e].toLowerCase()} керек. Оны «Баптау» бөлімінде қосыңыз.</p>`:''}<button class="alt" style="width:100%" data-do="close">Жабу</button></div>`)};
 const swap=slot=>{const c=cfg(),cur=W&&open?W.ex[W.i].id:lv(slot);show(`<div class="in"><h2>${S[slot].n}: жаттығуды таңдау</h2><p class="mute">Жеңілден қиынға қарай. Буын ауырса, жеңілірегін таңдаңыз.</p><div>${S[slot].l.filter(i=>has(i,c)).map(id=>item(id,(id===cur?'<b class="link">Қазір таңдалған</b>':'')+rng(E[id]),`data-pick="${id}" data-s="${slot}"`)).join('')}</div>${W&&open?'':`<button class="alt" style="width:100%" data-info="${cur}">${E[cur].n}: қалай жасалады</button>`}<button class="alt" style="width:100%" data-do="close">Жабу</button></div>`)};
 const pick=(id,slot)=>{const c=cfg();save({lv:{...c.lv,[slot]:id}});if(W){const i=W.ex.findIndex(x=>x.slot===slot);if(i>=0&&W.ex[i].id!==id){const old=W.ex[i],nw=mk(slot,id);if(old.r.length&&open){nw.n=Math.max(1,old.n-old.r.length);W.ex.splice(i,1,{...old,n:old.r.length},nw);W.i=i+1}else W.ex[i]=nw;keepW()}}dlg.close();render()};
+let fs=0,FR=[],FF=null,FE=null,FQ='';
+const nid=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const rows=()=>{FR=find(FQ);const w=!nz(FQ).trim();$('fr').innerHTML=(w&&FR.length?'<p class="mute">Соңғы қосқандарыңыз бен жиі желінетін тамақтар</p>':'')+FR.map((f,i)=>`<button class="item" data-fi="${i}"><span style="flex:1"><b>${esc(f.n)}</b><small>${f.u?'1 порция':'100 г'}: ${f.ap?'≈ ':''}${Math.round(f.q[0])} ккал, ақуыз ${num(f.q[1])} г</small></span><b class="link">Қосу</b></button>`).join('')+(FR.length?'':`<p class="mute" style="padding:12px 0">${w?'Тағам атауын жазыңыз, мысалы «палау», «жұмыртқа» немесе «творог».':'Мұндай тағам табылмады. Басқаша жазып көріңіз не төмендегі батырмамен өзіңіз қосыңыз.'}</p>`)};
+const search=q=>{FQ=q;FE=null;show(`<div class="in tall"><h2 tabindex="-1" autofocus>${MT[fs]}: тамақ қосу</h2><input id="fq" type="search" autocomplete="off" enterkeyhint="search" aria-label="Тамақты іздеу" placeholder="Іздеу: қазақша не орысша" value="${esc(q)}"><div id="fr"></div><button class="alt" style="width:100%" data-do="newfood">Тізімде жоқ тамақты енгізу</button><button class="big" data-do="close">Дайын</button></div>`);rows()};
+const amount=(f,e)=>{FF=f;FE=e||null;const g=e?e.g:f.last||(f.u?1:f.po?.[1]||100),P=f.u?[['½ порция',.5],['1 порция',1],['2 порция',2]]:[...(f.po&&f.po[1]!==100?[[`1 ${f.po[0]}, ${num(f.po[1])} г`,f.po[1]],[`2 ${f.po[0]}, ${num(f.po[1]*2)} г`,f.po[1]*2]]:[]),['100 г',100]];
+ show(`<form class="in" id="faf"><h2 tabindex="-1" autofocus>${esc(f.n)}</h2><p class="mute">${f.u?'1 порцияда':'100 г-да'} ${f.ap?'шамамен ':''}${Math.round(f.q[0])} ккал: ақуыз ${num(f.q[1])} г, май ${num(f.q[2])} г, көмірсу ${num(f.q[3])} г</p><label>${f.u?'Неше порция':'Мөлшері, грамм'}<input id="fg" inputmode="decimal" autocomplete="off" value="${num(g)}"></label><div class="chips">${P.map(([n,v])=>`<button type="button" data-por="${v}">${n}</button>`).join('')}</div><div class="num" id="fk" style="font-size:46px"></div><p id="fm"></p><button class="big">${e?'Сақтау':'Қосу'}</button>${e?'<button type="button" class="alt" style="width:100%" data-do="delfood">Күнделіктен өшіру</button><button type="button" class="alt" style="width:100%" data-do="close">Жабу</button>':`<button type="button" class="alt" style="width:100%" data-do="fback">Іздеуге қайту</button>${f.own?'<button type="button" class="link" style="width:100%" data-do="forget">Өз тізімімнен алып тастау</button>':''}`}</form>`);prev()};
+const gv=()=>{const v=parseFloat($('fg').value.replace(/\s/g,'').replace(',','.'));return v>0&&v<=(FF.u?20:5000)?v:null};
+const prev=()=>{const g=gv(),q=g?fq(FF,g):null;$('fk').textContent=q?Math.round(q[0])+' ккал':'–';$('fm').textContent=q?`Ақуыз ${num(q[1])} г, май ${num(q[2])} г, көмірсу ${num(q[3])} г`:'Мөлшерін санмен жазыңыз'};
+const edit=id=>{const k=dday||dk();if(/^m\d$/.test(id)){const x=day(k).find(x=>x.i===id);FE=x;return show(`<div class="in"><h2>${esc(x.n)}</h2><p>Мәзірден қосылған: ${Math.round(x.q[0])} ккал, ақуыз ${Math.round(x.q[1])} г.</p><button class="big" data-do="close">Қалдыру</button><button class="alt" style="width:100%" data-do="delfood">Күнделіктен өшіру</button></div>`)}
+ const x=(C.docs['n-'+k]?.x||[]).find(x=>x.i===id);if(!x)return;if(x.g)amount({n:x.n,u:x.u,ap:x.ap,q:x.q.map(v=>v*(x.u?1:100)/x.g),po:[...own(),...FOODS].find(f=>f.n===x.n)?.po},x);else{FE=x;show(`<div class="in"><h2>${esc(x.n)}</h2><p>${Math.round(x.q[0])} ккал, ақуыз ${Math.round(x.q[1])} г.</p><button class="big" data-do="close">Қалдыру</button><button class="alt" style="width:100%" data-do="delfood">Күнделіктен өшіру</button></div>`)}};
 const act={
+ fback(){search(FQ)},
+ delfood(){const k=dday||dk(),old=C.docs['n-'+k],id=FE.i;if(/^m\d$/.test(id))eatMenu(k,+id[1]);else putDay(k,{x:old.x.filter(x=>x.i!==id)});dlg.close();render();toast('Күнделіктен өшірілді','Қайтару',()=>{put('n-'+k,old);render()})},
+ forget(){const old=C.docs.foods,n=FF.n;put('foods',{l:old.l.filter(f=>f.n!==n)});search('');toast('Өз тізіміңізден алынды','Қайтару',()=>{put('foods',old);if($('fr'))rows()})},
+ newfood(){show(`<form class="in" id="fnf"><h2 tabindex="-1" autofocus>Өз тамағым</h2><p class="mute">Қаптаманың артындағы сандарды жазыңыз. Бір енгізген тамақ тізімде сақталады.</p><label>Атауы<input id="nn" autocomplete="off" maxlength="60" value="${esc(FQ)}"></label><label style="display:block">Сандар қандай мөлшерге<select id="nu"><option value="">100 грамға</option><option value="1">1 порцияға</option></select></label><label style="display:block">Калория, ккал<input id="n0" inputmode="decimal" autocomplete="off"></label><div class="stats" style="margin-top:12px">${['Ақуыз, г','Май, г','Көмірсу, г'].map((t,i)=>`<label>${t}<input id="n${i+1}" inputmode="decimal" autocomplete="off" placeholder="0"></label>`).join('')}</div><button class="big">Жалғастыру</button><button type="button" class="alt" style="width:100%" data-do="fback">Іздеуге қайту</button></form>`)},
  start(){if(!cfg().ok){toast('Алдымен төмендегі денсаулық туралы ескертуді оқып, «Түсінікті» деңіз.');$('health').scrollIntoView({block:'center'});return}begin()},
  resume(){open=true;if((W.ph==='w'||W.ph==='c')&&!W.left)W.until=now()+DUR()*1000;W.hold=0;render()},ok(){save({ok:true});render()},close(){dlg.close()},
  sci(){show(`<div class="in"><h2>Ғылыми негізі</h2><p>Жоспар жеке бір зерттеуге емес, көп зерттеуді біріктірген шолуларға сүйенеді. Олар орташа нәтижені көрсетеді, сіздің нәтижеңіз өзгеше болуы мүмкін.</p>${SCI.map(([t,x,n,u])=>`<div class="set"><h3>${t}</h3><p>${x}</p><a class="link" href="${u}" target="_blank" rel="noopener">${n}</a></div>`).join('')}<button class="big" data-do="close">Жабу</button></div>`)},
@@ -541,7 +796,15 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(ev
  else if(d.eq){setEq(c.eq.includes(d.eq)?c.eq.filter(x=>x!==d.eq):[...c.eq,d.eq]);render()}
  else if(d.day){const i=+d.day,x=c.days.includes(i)?c.days.filter(q=>q!==i):[...c.days,i].sort();if(!x.length)return toast('Кемі бір күн қалуы керек');save({days:x});render()}
  else if(d.fday){fday=+d.fday;render()}
- else if(d.eat){const id='n-'+dk(),m=C.docs[id]?.m||[],i=+d.eat;const on=!m.includes(i),q=sum(dayM(fday)[i]),old=C.docs[id]?.e||{},e={...old};if(on)e[i]=[FD[src(fday,i)][i][0],Math.round(q[0]),Math.round(q[1])];else delete e[i];put(id,{m:on?[...m,i]:m.filter(x=>x!==i),e});render()}
+ else if(d.eat){eatMenu(dk(),+d.eat);render()}
+ else if(d.fv){fv=d.fv;render();scrollTo(0,0)}
+ else if(d.dd){const x=new Date((dday||dk())+'T12:00');x.setDate(x.getDate()+ +d.dd);const k=dk(x);dday=k>=dk()?null:k;render()}
+ else if(d.meal){eatMenu(dday||dk(),+d.meal);render()}
+ else if(d.rep){const k=dday||dk(),y=new Date(k+'T12:00');y.setDate(y.getDate()-1);const s=+d.rep,L=(day(dk(y))||[]).filter(x=>x.s===s).map((x,j)=>({...x,i:nid()+j,...(x.g?{}:{g:1,u:1})}));putDay(k,{x:[...(C.docs['n-'+k]?.x||[]),...L]});render()}
+ else if(d.add){fs=+d.add;search('')}
+ else if(d.fi)amount(FR[+d.fi]);
+ else if(d.por){$('fg').value=num(+d.por);prev()}
+ else if(d.ed)edit(d.ed)
  else if(d.sw){const k=fday+'-'+d.sw,old=c.sw,n=(src(fday,+d.sw)+1)%7;save({sw:{...old,[k]:n}});render();toast('Тамақ ауыстырылды','Қайтару',()=>{save({sw:old});render()})}
  else if(d.goal){save({goal:+d.goal,goalSet:true});render()}else if(d.pal){save({pal:+d.pal});render()}
  else if(d.adj){save({adj:Math.max(-500,Math.min(500,c.adj+ +d.adj))});render()}
@@ -552,7 +815,8 @@ const clean=d=>{const o={},N=v=>typeof v==='number'&&isFinite(v);if(!d||typeof d
  for(const[k,v]of Object.entries(d)){if(!v||typeof v!=='object')continue;
   if(/^w-\d+$/.test(k)){if(N(v.t)&&/^[AB]$/.test(v.type)&&Array.isArray(v.ex)&&v.ex.every(x=>E[x.id]&&S[x.slot]&&Array.isArray(x.r)&&x.r.every(N)))o[k]=v}
   else if(/^b-\d{4}-\d\d-\d\d$/.test(k)){if(N(v.kg)&&v.d===k.slice(2))o[k]=v}
-  else if(/^n-\d{4}-\d\d-\d\d$/.test(k)){if(Array.isArray(v.m)&&v.m.every(i=>i>=0&&i<4))o[k]=v}
+  else if(/^n-\d{4}-\d\d-\d\d$/.test(k)){const m=v.m||[],x=v.x||[],Q=q=>Array.isArray(q)&&q.length===4&&q.every(N);if(Array.isArray(m)&&m.every(i=>[0,1,2,3].includes(i))&&Object.values(v.e||{}).every(e=>Array.isArray(e)&&typeof e[0]==='string'&&e.slice(1).every(N))&&Array.isArray(x)&&x.every(y=>typeof y?.n==='string'&&typeof y.i==='string'&&[0,1,2,3].includes(y.s)&&N(y.g)&&y.g>0&&Q(y.q)))o[k]=v}
+  else if(k==='foods'){if(Array.isArray(v.l)&&v.l.every(f=>typeof f?.n==='string'&&Array.isArray(f.q)&&f.q.length===4&&f.q.every(N)))o[k]=v}
   else if(k==='settings'){if(['age','cm','kg0','rest'].every(q=>N(v[q]))&&Array.isArray(v.eq)&&Array.isArray(v.days))o[k]=v}}
  return Object.keys(o).length?o:null};
 document.addEventListener('change',async e=>{if(e.target.id==='bkf'){let d=null;try{const j=JSON.parse(await e.target.files[0].text());if(j.app==='zhattygu')d=clean(j.docs)}catch{}
@@ -561,12 +825,19 @@ document.addEventListener('change',async e=>{if(e.target.id==='bkf'){let d=null;
 const rd=(i,a,b)=>{const v=parseFloat($(i).value.replace(',','.'));return v>=a&&v<=b?Math.round(v*10)/10:null};
 document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='bwf'){const v=rd('bw',30,250);if(!v)return toast('Салмақты санмен жазыңыз, мысалы 72,4');const id='b-'+dk(),old=C.docs[id];put(id,{d:dk(),kg:v});document.activeElement.blur();render();toast('Салмақ жазылды','Қайтару',()=>{put(id,old);render()})}
+ if(e.target.id==='faf'){const g=gv(),k=dday||dk();if(!g)return toast('Мөлшерін санмен жазыңыз');const q=fq(FF,g),x=C.docs['n-'+k]?.x||[];
+  if(FE){const id=FE.i;putDay(k,{x:x.map(y=>y.i===id?{...y,g,q}:y)});dlg.close();render();return toast('Жазба түзетілді')}
+  const it={i:nid(),s:fs,n:FF.n,g,q};if(FF.u)it.u=1;if(FF.ap)it.ap=1;putDay(k,{x:[...x,it]});render();search('');return toast(`Қосылды: ${FF.n}, ${Math.round(q[0])} ккал`,'Болдырмау',()=>{putDay(k,{x:(C.docs['n-'+k]?.x||[]).filter(y=>y.i!==it.i)});render()})}
+ if(e.target.id==='fnf'){const n=$('nn').value.trim(),u=$('nu').value,v=[0,1,2,3].map(i=>{const s=$('n'+i).value.trim().replace(',','.');return s===''&&i?0:/^\d+(\.\d+)?$/.test(s)?+s:NaN});
+  if(!n)return toast('Тамақтың атауын жазыңыз');if(v.some(isNaN)||v[0]>(u?5000:950))return toast(u?'Сандарды тексеріңіз':'Сандарды тексеріңіз: 100 грамда 900 ккал-дан көп болмайды');if(!u&&v[1]+v[2]+v[3]>101)return toast('100 грамда ақуыз, май, көмірсу қосындысы 100 г-нан аспайды');
+  const f={n,q:v};if(u)f.u=1;put('foods',{l:[f,...(C.docs.foods?.l||[]).filter(y=>y.n!==n)].slice(0,300)});return amount(own().find(y=>y.n===n))}
  if(e.target.id==='prf'){const o={},old=cfg().price||{};for(const k in PR){const v=parseFloat($('p-'+k).value.replace(/\s/g,'').replace(',','.'));if(!(v>0&&v<1e6)){$('p-'+k).focus();return toast(`${K[k][0]}: бағаны санмен жазыңыз`)}if(v!==PR[k][0]||old[k]===v)o[k]=v}save({price:o});dlg.close();render();toast('Бағалар сақталды')}
  if(e.target.id==='mef'){const age=rd('mage',10,100),cm=rd('mcm',100,230),kg0=rd('mkg',30,250);if(!age||!cm||!kg0)return toast('Сандарды тексеріңіз');save({age,cm,kg0,me:true});dlg.close();render()}});
+document.addEventListener('input',e=>{if(e.target.id==='fq'){FQ=e.target.value;rows()}if(e.target.id==='fg')prev()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(W&&open)awake(true);tick();flush()}});
 addEventListener('online',flush);
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({V,open,sel,fday,W,bw:$('bw')?.value||'',me:$('mage')?[$('mage').value,$('mcm').value,$('mkg').value]:null}));
-const boot=d=>{d=d||{};if(d.V&&pages[d.V])V=d.V;if(d.sel&&S[d.sel])sel=d.sel;if(d.fday>=0)fday=d.fday;if(d.W&&!W)W=d.W;open=!!(d.open&&W);render();if(d.bw&&$('bw'))$('bw').value=d.bw;if(d.me){act.me();['mage','mcm','mkg'].forEach((i,k)=>$(i).value=d.me[k])}requestAnimationFrame(loop);connect()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({V,open,sel,fday,fv,dday,W,bw:$('bw')?.value||'',me:$('mage')?[$('mage').value,$('mcm').value,$('mkg').value]:null}));
+const boot=d=>{d=d||{};if(d.V&&pages[d.V])V=d.V;if(d.sel&&S[d.sel])sel=d.sel;if(d.fday>=0)fday=d.fday;if(d.fv)fv=d.fv;if(d.dday)dday=d.dday;if(d.W&&!W)W=d.W;open=!!(d.open&&W);render();if(d.bw&&$('bw'))$('bw').value=d.bw;if(d.me){act.me();['mage','mcm','mkg'].forEach((i,k)=>$(i).value=d.me[k])}requestAnimationFrame(loop);connect()};
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
